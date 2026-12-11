@@ -48,11 +48,14 @@
       `<button type="button" aria-pressed="${k === 0}" aria-label="Show photo ${k + 1} of ${e.im.length}" data-f="${esc(g)}"><img data-src="${imgSrc(g)}" alt=""></button>`).join('')}</div>` : '';
     return `<figure class="ph-img${portrait ? ' portrait' : ''}"><img class="main" data-src="${imgSrc(f)}" alt="Photo from the centennial timeline: ${esc(e.t)}" width="${w}" height="${h}">${thumbs}</figure>`;
   }
+  // 2015+ entries say what part the foundation played, so the map never claims more than it did.
+  const ROLE = r => /^Led/.test(r) ? 'Led by the foundation' : /^Co-led/.test(r) ? 'Co-led with partners' : /^Funder/.test(r) ? 'Foundation as funder' : /^Partner/.test(r) ? 'Foundation as partner' : r;
   const slidesHtml = E.map((e, i) => {
     const th = THEMES[e.th];
     const where = e.ab && /^Inferred|^Researched: foundation office/.test(e.ab) ? "The foundation's office at the time" : '';
     return `<section class="slide story" data-s="${i + 1}" style="--c:${th.color}" aria-labelledby="t-${i}"><div class="slide-in">
         <div class="meta"><span class="theme"><i></i>${esc(th.name)}</span><span class="when">${esc(e.d)}</span></div>
+        ${e.ro ? `<p class="role">${esc(ROLE(e.ro))}</p>` : ''}
         <h2 class="t-h3" id="t-${i}">${esc(e.t)}</h2>
         ${photos(e)}
         <p>${esc(e.b)}</p>
@@ -86,7 +89,7 @@
   rail.setAttribute('aria-valuemin', Y0); rail.setAttribute('aria-valuemax', Y1);
   const yPct = y => (y - Y0) / (Y1 - Y0) * 100;
   railMarks.innerHTML = E.map(e => `<i style="top:${yPct(e.y)}%;--c:${THEMES[e.th].color}"></i>`).join('');
-  railTicks.innerHTML = [Y0, 1930, 1950, 1970, 1990, Y1].map(y => `<span style="top:${yPct(y)}%">${y}</span>`).join('');
+  railTicks.innerHTML = [Y0, 1935, 1955, 1975, 1995, Y1].map(y => `<span style="top:${yPct(y)}%">${y}</span>`).join('');
   const marks = [...railMarks.children];
 
   /* ---------- Scroll to story position ---------- */

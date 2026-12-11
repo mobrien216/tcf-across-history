@@ -502,5 +502,40 @@
 "lat": 41.3726211,
 "lng": -81.6130168,
 "name": "Canal Visitor Center, Ohio & Erie Canal Towpath Trail, Valley View, Cuyahoga County, Ohio,"
+},
+"Public Square (Cleveland Foundation Centennial Plaza, south plaza), Cleveland, OH 44113": {
+"lat": 41.499647,
+"lng": -81.6936673,
+"q": "Public Square, Cleveland, Ohio"
+},
+"Case Western Reserve University, 10900 Euclid Ave, Cleveland, OH 44106 (with Cleveland State University, 2121 Euclid Ave, Cleveland, OH 44115)": {
+"lat": 41.5069522,
+"lng": -81.6102451,
+"q": "10900 Euclid Avenue, Cleveland, Ohio 44106"
+},
+"John Marshall High School, 3952 W. 140th St, Cleveland, OH 44111": {
+"lat": 41.4461682,
+"lng": -81.7905413,
+"q": "3952 West 140th Street, Cleveland, Ohio 44111"
+},
+"6601 Euclid Ave, Cleveland, OH 44103 (future headquarters site; formerly a vacant lot)": {
+"lat": 41.504469,
+"lng": -81.644215,
+"q": "6601 Euclid Avenue, Cleveland, Ohio 44103"
+},
+"6601 Euclid Ave, Cleveland, OH 44103": {
+"lat": 41.504469,
+"lng": -81.644215,
+"q": "6601 Euclid Avenue, Cleveland, Ohio 44103"
+},
+"Cleveland Foundation headquarters, 6601 Euclid Ave, Cleveland, OH 44103": {
+"lat": 41.504469,
+"lng": -81.644215,
+"q": "6601 Euclid Avenue, Cleveland, Ohio 44103"
+},
+"Warren E. Anderson MidTown Collaboration Center, 1974 E. 66th St, Cleveland, OH 44103": {
+"lat": 41.5057743,
+"lng": -81.6445193,
+"q": "1974 East 66th Street, Cleveland, Ohio 44103"
 }
 }
