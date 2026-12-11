@@ -73,8 +73,7 @@
     fig.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
 
-  $('#introLegend').innerHTML = ORDER.map(k => `<li style="--c:${THEMES[k].color}"><i></i><span>${THEMES[k].name}<small>${THEMES[k].desc}</small></span></li>`).join('');
-  $('#legend').innerHTML = ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
+  $('#legend').innerHTML = '<span class="caps">Key · tap to show or hide</span>' + ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
   const years = E[N-1].y - E[0].y;
   $('#stats').innerHTML = `<div><dt>${N}</dt><dd>moments</dd></div><div><dt>${places}</dt><dd>places on the map</dd></div><div><dt>${years}</dt><dd>years, ${E[0].y} to ${E[N-1].y}</dd></div>`;
 
@@ -146,14 +145,16 @@
     for (let j = 0; j < N; j++) {
       const c = THEMES[E[j].th].color;
       const p = svgEl('path', {class:'seg', stroke:c}); p.style.display = 'none'; gSegs.appendChild(p); segs.push(p);
-      const g = svgEl('g', {class:'dot off', 'data-i':j}); g.style.setProperty('--dl', ((j * 0.37) % 3.2).toFixed(2) + 's');
-      g.appendChild(svgEl('circle', {r: E[j].th === 'org' ? 4.8 : 5.8, fill:c}));
+      const g = svgEl('g', {class:'dot off', 'data-i':j}); g.style.setProperty('--dl', (-((j * 0.61) % 1.9)).toFixed(2) + 's');
+      const r = E[j].th === 'org' ? 4.8 : 5.8, hop = svgEl('g', {class:'hopper'});
+      hop.appendChild(svgEl('circle', {r, fill:c}));
+      g.append(svgEl('ellipse', {class:'shadow', cx:0, cy:r + 1.5, rx:r * 0.8, ry:r * 0.3}), hop);
       gDots.appendChild(g); dots.push(g);
     }
     head = svgEl('circle', {class:'head', r:4.5}); head.style.display = 'none';
     pulse = svgEl('g', {class:'pulse'});
-    pulse.append(svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}),
-                 svgEl('circle', {class:'flash', r:7}), svgEl('circle', {class:'core', r:7}));
+    const bigHop = svgEl('g', {class:'hopper'}); bigHop.appendChild(svgEl('circle', {class:'core', r:8}));
+    pulse.append(svgEl('ellipse', {class:'ripple', cx:0, cy:9, rx:8, ry:3}), svgEl('ellipse', {class:'shadow', cx:0, cy:9.5, rx:7, ry:2.6}), bigHop);
     svg.append(head, pulse);
     label = document.createElement('div'); label.className = 'pin-label'; stage.appendChild(label);
 
