@@ -51,7 +51,7 @@
   <a href="#" id="homeLink" aria-label="Cleveland Foundation, back to the start"><span class="brand-logo" aria-hidden="true"></span></a>
   <span class="topnav-title caps">Across History</span>
   <div class="topnav-actions">
-    <button class="btn-text" id="skipEnd" type="button">Skip to the end</button>
+    <a class="btn btn-primary btn-nav" href="https://tcfgivingplatform.org/donate/details"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg>Give Now</a>
   </div>
 </header>
 
@@ -119,14 +119,15 @@
       </div>
     </div>
     <!-- Step through the stories without scrolling. Stays visible when the panel is collapsed. -->
+    <!-- Next and Back lead: the main way through the stories (scrolling still works). Stays when collapsed. -->
     <nav class="pnav" aria-label="Story navigation">
       <button class="pnav-back" id="prevBtn" type="button" aria-label="Previous story"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <span class="pnav-count" id="pnavCount" aria-live="polite"></span>
-      <button class="btn-text pnav-next" id="nextBtn" type="button"><span id="nextLabel">Begin</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="btn btn-primary pnav-next" id="nextBtn" type="button"><span id="nextLabel">Begin</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <span class="sr" id="pnavCount" aria-live="polite"></span>
     </nav>
     <div class="pcta">
-      <a class="btn btn-primary" href="https://tcfgivingplatform.org/register/contact"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg>Join the Community</a>
-      <a class="btn btn-secondary" href="https://tcfgivingplatform.org/donate/details"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg>Give Now</a>
+      <a class="btn btn-secondary" href="https://tcfgivingplatform.org/register/contact"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg>Join the Community</a>
+      <button class="btn-text" id="skipEnd" type="button">Skip to the end</button>
     </div>
   </aside>
 </main>

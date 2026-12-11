@@ -252,26 +252,32 @@ a{color:inherit}
 .ov.is3d .dot .hopper,.ov.is3d .dot .shadow{scale:.62}
 @media (prefers-reduced-motion:reduce){.ph-img img{transition:none}}
 
-/* Story navigation: Back, position, Next. Sits above the calls to action and stays when collapsed. */
-.pnav{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 16px;border-top:1px solid var(--gray3)}
-.pnav-back{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1.5px solid var(--gray3);border-radius:var(--r-btn);background:var(--white);color:var(--green);cursor:pointer;transition:border-color var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
-.pnav-back:hover{border-color:var(--mid)}
-.pnav-back:disabled{opacity:.35;cursor:default}
-.pnav-back .ic{width:20px;height:20px}
-.pnav-count{flex:1;font-weight:600;font-size:13px;color:var(--label);font-variant-numeric:tabular-nums}
-.pnav-next{gap:8px;padding:0 10px}
-.pnav-next .ic{width:18px;height:18px;transition:transform var(--t) var(--ease)}
+/* Story navigation: Back and Next lead, above Join the Community and Skip to the end */
+.pnav{display:flex;align-items:center;gap:10px;padding:12px 16px 0;border-top:1px solid var(--gray3)}
+.pnav-back{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;border:1.5px solid var(--green);border-radius:var(--r-btn);background:var(--white);color:var(--green);cursor:pointer;transition:background-color var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
+.pnav-back:hover{background:var(--gray2)}
+.pnav-back:disabled{opacity:.3;cursor:default;background:var(--white)}
+.pnav-next{flex:1}
+.pnav-next .ic{width:20px;height:20px;transition:transform var(--t) var(--ease)}
 .pnav-next:hover .ic{transform:translateX(3px)}
 .pnav-next[hidden]{display:none}
+.pcta{border-top:0;padding-top:10px}
+.pcta .btn-text{justify-self:center}
+.btn-nav{min-height:40px;padding:0 16px;font-size:15px}
 /* Collapsed panel: say plainly how to bring it back */
 .tg-text{display:none;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
 .panel.collapsed .ph{cursor:pointer}
 .panel.collapsed .ph-toggle{width:auto;gap:6px;padding:0 10px 0 12px;border-color:var(--mid);display:flex;align-items:center}
 .panel.collapsed .tg-text{display:inline}
 .panel.collapsed .ph-toggle .ic{width:18px;height:18px}
-.panel.collapsed{top:calc(100% - var(--pgap) - 202px)}
+.panel.collapsed{top:calc(100% - var(--pgap) - 196px)}
 @media (max-width:959px){
-  .panel.collapsed{top:auto;height:184px}
-  .stage.wide .credit3d{bottom:198px}
-  .pnav{padding:4px 10px 4px 12px}
+  .panel.collapsed{top:auto;height:180px}
+  .stage.wide .credit3d{bottom:194px}
+  .pnav{padding:10px 12px 0}
+  .pcta{padding-top:8px}
+  .btn-nav{min-height:38px;padding:0 12px;font-size:14px}
 }
+.pcta .btn-text[hidden]{display:none}
+.pcta .btn-text{white-space:nowrap}
+@media (max-width:959px){.pcta .btn-text{font-size:13px;letter-spacing:.04em}}

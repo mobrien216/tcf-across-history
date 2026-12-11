@@ -490,10 +490,11 @@
     if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
   });
-  const nextLabel = $('#nextLabel'), pnavCount = $('#pnavCount'), prevBtn = $('#prevBtn'), nextBtn = $('#nextBtn');
+  const skipBtn = $('#skipEnd'), nextLabel = $('#nextLabel'), pnavCount = $('#pnavCount'), prevBtn = $('#prevBtn'), nextBtn = $('#nextBtn');
   function updateNav(cur){
     nextLabel.textContent = cur === 0 ? 'Begin' : cur >= N ? 'See the whole map' : 'Next story';
     nextBtn.hidden = cur >= N + 1;
+    skipBtn.hidden = cur >= N + 1; // already at the end
     prevBtn.disabled = cur === 0;
     pnavCount.textContent = cur === 0 ? `${N} moments` : cur > N ? `${Y0} to ${Y1}` : `${cur} of ${N}`;
   }
