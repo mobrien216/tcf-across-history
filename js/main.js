@@ -197,6 +197,8 @@
       if (vis) {
         dots[j].setAttribute('transform', `translate(${P[j].x.toFixed(1)} ${P[j].y.toFixed(1)})`);
         dots[j].classList.toggle('old', j < active - 6);
+        // The place being read about is drawn by the bigger hopping marker; hide its small dot so they never double up.
+        dots[j].style.visibility = (!final && j === active) ? 'hidden' : '';
       }
       const sp = segs[j]; // segment j runs from entry j-1 to entry j
       let st = 0;

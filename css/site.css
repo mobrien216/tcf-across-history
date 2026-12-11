@@ -86,7 +86,7 @@ a{color:inherit}
 @keyframes hop{
   0%{transform:translateY(0) scale(1.14,.86);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
   12%{transform:translateY(-1px) scale(.94,1.08);animation-timing-function:cubic-bezier(.25,.9,.45,1)}
-  38%{transform:translateY(-7px) scale(1);animation-timing-function:cubic-bezier(.55,0,.8,.3)}
+  38%{transform:translateY(-4px) scale(1);animation-timing-function:cubic-bezier(.55,0,.8,.3)}
   62%{transform:translateY(0) scale(1.1,.9);animation-timing-function:ease-out}
   72%,100%{transform:translateY(0) scale(1)}}
 @keyframes shadow{0%,62%,100%{transform:scale(1);opacity:1}38%{transform:scale(.6);opacity:.45}}
@@ -98,7 +98,7 @@ a{color:inherit}
 @keyframes hop-big{
   0%{transform:translateY(0) scale(1.2,.8);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
   14%{transform:translateY(-2px) scale(.92,1.1);animation-timing-function:cubic-bezier(.25,.9,.45,1)}
-  42%{transform:translateY(-20px) scale(1);animation-timing-function:cubic-bezier(.55,0,.8,.3)}
+  42%{transform:translateY(-11px) scale(1);animation-timing-function:cubic-bezier(.55,0,.8,.3)}
   70%{transform:translateY(0) scale(1.16,.84);animation-timing-function:ease-out}
   80%,100%{transform:translateY(0) scale(1)}}
 @keyframes shadow-big{0%,70%,100%{transform:scale(1);opacity:1}42%{transform:scale(.5);opacity:.35}}
@@ -106,7 +106,7 @@ a{color:inherit}
 .ov.final .hopper{animation-duration:2.6s}
 .ov.final .shadow{animation-duration:2.6s}
 @media (prefers-reduced-motion:reduce){.ov .seg.live,.ov .hopper,.ov .shadow,.ov .pulse .ripple,.ov .dot.on circle{animation:none}}
-.pin-label{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 36px));padding:6px 10px;border-radius:var(--r);background:var(--green);color:var(--white);font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow-o);transition:opacity var(--t) var(--ease)}
+.pin-label{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 28px));padding:6px 10px;border-radius:var(--r);background:var(--green);color:var(--white);font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow-o);transition:opacity var(--t) var(--ease)}
 .pin-label::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--green);transform:translateX(-50%) rotate(45deg)}
 .pin-label.hide{opacity:0}
 
