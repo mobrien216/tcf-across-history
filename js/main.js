@@ -368,10 +368,16 @@
   const distM = (a, b) => Math.hypot((b.lng - a.lng) * 111320 * Math.cos(a.lat * D2R), (b.lat - a.lat) * 110540);
   const bearing = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * D2R), b.lat - a.lat) / D2R;
   const angLerp = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
-  const HEAD = [];
-  { let h = 12; E.forEach((e, k) => {
-      if (k && distM(E[k-1], e) > 450) h += clamp((((bearing(E[k-1], e) - h) % 360) + 540) % 360 - 180, -50, 50);
-      HEAD.push(h);
+  // Heading per story. Travel turns the camera toward where it is going. When the next story is at the same
+  // building, the camera swings 20 to 45 degrees around it instead, so a run of downtown stories circles
+  // the block and shows it from a new side each time. Tilt varies a little so the angle above it changes too.
+  const HEAD = [], TILT = [];
+  { let h = 12, run = 0; E.forEach((e, k) => {
+      const d = k ? distM(E[k-1], e) : 0;
+      if (k && d > 450) { h += clamp((((bearing(E[k-1], e) - h) % 360) + 540) % 360 - 180, -50, 50); run = 0; }
+      else if (k && d < 120) { h += 20 + 25 * ((k * 0.618034) % 1); run++; }
+      else run = 0;
+      HEAD.push(h); TILT.push(run ? [0, 9, 4, 13, 2][run % 5] : 0);
   }); }
   const zNear = e => (engine.photoreal ? (e.ap ? 15.3 : 17.3) : (e.ap ? 14.4 : 15.9)) + zoomOffset;
   function flightTarget(){
@@ -387,7 +393,7 @@
     } else {
       const a = E[S.i], b = E[Math.min(S.i + 1, N - 1)], k = S.tp, d = distM(a, b);
       const climb = clamp(0.85 * Math.log2(Math.max(d, 1) / 250), 0, 4.2);
-      t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:lerp(zNear(a), zNear(b), k) - climb * Math.sin(Math.PI * k), heading:angLerp(HEAD[S.i], HEAD[Math.min(S.i + 1, N - 1)], smooth(k))};
+      t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:lerp(zNear(a), zNear(b), k) - climb * Math.sin(Math.PI * k), heading:angLerp(HEAD[S.i], HEAD[Math.min(S.i + 1, N - 1)], smooth(k)), tilt:lerp(TILT[S.i], TILT[Math.min(S.i + 1, N - 1)], smooth(k))};
     }
     t.focus = {x:(A.x0 + A.x1) / 2, y:(A.y0 + A.y1) / 2};
     return t;
@@ -427,7 +433,7 @@
         if (!cam) { cam = {...tg}; engine.setCamera(cam.lat, cam.lng, cam.zoom, tg); moved = true; }
         const k = reduced ? 1 : 1 - Math.exp(-dt * (fly ? 3.2 : 4.5));
         const nc = {lat:lerp(cam.lat, tg.lat, k), lng:lerp(cam.lng, tg.lng, k), zoom:lerp(cam.zoom, tg.zoom, k)};
-        if (fly) { nc.heading = angLerp(cam.heading, tg.heading, k); nc.focus = tg.focus; }
+        if (fly) { nc.heading = angLerp(cam.heading, tg.heading, k); nc.tilt = lerp(cam.tilt || 0, tg.tilt || 0, k); nc.focus = tg.focus; }
         if (Math.abs(nc.lat - cam.lat) > 1e-7 || Math.abs(nc.lng - cam.lng) > 1e-7 || Math.abs(nc.zoom - cam.zoom) > 1e-4 || (fly && Math.abs(nc.heading - cam.heading) > 1e-3)) {
           cam = nc; engine.setCamera(cam.lat, cam.lng, cam.zoom, nc); moved = true;
         }

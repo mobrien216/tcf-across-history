@@ -93,7 +93,7 @@ export async function create3D(el, cfg, start){
   let qi = 0;
 
   /* ---------- Camera ---------- */
-  const cam = {lat:start.lat, lng:start.lng, zoom:start.zoom, heading:0, focus:null, range:1e4};
+  const cam = {lat:start.lat, lng:start.lng, zoom:start.zoom, heading:0, tilt:0, focus:null, range:1e4};
   const listeners = [];
   let W = 1, H = 1, interactive = false, dragHead = 0, dragPitch = 0;
   const tgt = new THREE.Vector3(), fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -101,7 +101,7 @@ export async function create3D(el, cfg, start){
   function apply(){
     cam.range = rangeFor(cam.lat, cam.zoom);
     // Close in: look across the city at a low angle so buildings stand up. Far out: look down more.
-    const pitch = (lerp(36, 60, clamp((16.2 - cam.zoom) / 6)) + dragPitch) * D2R;
+    const pitch = (lerp(36, 60, clamp((16.2 - cam.zoom) / 6)) + cam.tilt + dragPitch) * D2R;
     const head = (cam.heading + dragHead) * D2R;
     toLocal(cam.lat, cam.lng, heightAt(cam.lat, cam.lng), tgt);
     fwd.set(Math.sin(head) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(head) * Math.cos(pitch));
@@ -173,6 +173,7 @@ export async function create3D(el, cfg, start){
       cam.lat = lat; cam.lng = lng; cam.zoom = zoom;
       if (opts.heading != null) cam.heading = opts.heading;
       if (opts.focus) cam.focus = opts.focus;
+      cam.tilt = opts.tilt || 0;
       apply();
     },
     getCamera(){ return {lat:cam.lat, lng:cam.lng, zoom:cam.zoom}; },
