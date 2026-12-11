@@ -146,6 +146,7 @@
     svg = engine.svg;
     gBeams = svgEl('g', {}); gSegs = svgEl('g', {}); gDots = svgEl('g', {});
     svg.append(gBeams, gSegs, gDots);
+    svg.classList.toggle('is3d', !!engine.beams);
     if (engine.beams) {
       gRipple = svgEl('ellipse', {class:'gripple', cx:0, cy:0, rx:16, ry:6}); gBeams.appendChild(gRipple);
       PL.forEach(() => {
@@ -181,10 +182,11 @@
   }
 
   let P = [], PG = [], PT = [];
+  const TIGHT = 0.5; // 3D: stories at one building cluster tightly at the top of its beam
   function projectAll(){
     if (engine.beams) {
       PT = PL.map(p => engine.project(p.lat, p.lng)); PG = PL.map(p => engine.ground(p.lat, p.lng));
-      P = E.map(e => { const p = PT[e.pk]; return p ? {x:p.x + e.ox, y:p.y + e.oy} : null; });
+      P = E.map(e => { const p = PT[e.pk]; return p ? {x:p.x + e.ox * TIGHT, y:p.y + e.oy * TIGHT} : null; });
     } else P = E.map(e => { const p = engine.project(e.lat, e.lng); return {x:p.x + e.ox, y:p.y + e.oy}; });
   }
   // 3D: the dotted path flies through the sky from one beam top to the next.
@@ -193,7 +195,7 @@
     let d = '', pen = false, end = null;
     pts.forEach((p, k) => {
       if (!p) { pen = false; return; }
-      const f = n ? k / n * t : 0, x = p.x + lerp(a.ox, b.ox, f), y = p.y + lerp(a.oy, b.oy, f);
+      const f = n ? k / n * t : 0, x = p.x + lerp(a.ox, b.ox, f) * TIGHT, y = p.y + lerp(a.oy, b.oy, f) * TIGHT;
       d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true; end = {x, y};
     });
     return {d, end};
@@ -384,7 +386,7 @@
       t = {lat:lerp(e.lat, coreCenter.lat - 0.02, k), lng:lerp(e.lng, coreCenter.lng, k), zoom:lerp(zNear(e), zAll, k), heading:angLerp(HEAD[N-1], 8, k)};
     } else {
       const a = E[S.i], b = E[Math.min(S.i + 1, N - 1)], k = S.tp, d = distM(a, b);
-      const climb = clamp(Math.log2(Math.max(d, 1) / 250), 0, 5.2);
+      const climb = clamp(0.85 * Math.log2(Math.max(d, 1) / 250), 0, 4.2);
       t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:lerp(zNear(a), zNear(b), k) - climb * Math.sin(Math.PI * k), heading:angLerp(HEAD[S.i], HEAD[Math.min(S.i + 1, N - 1)], smooth(k))};
     }
     t.focus = {x:(A.x0 + A.x1) / 2, y:(A.y0 + A.y1) / 2};
@@ -406,6 +408,8 @@
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     const goal = uFor(scrollY);
     // Glide toward the scroll position instead of jumping with each wheel notch.
+    // A big jump (the rail, "Skip to the end", a dot click) skips ahead instead of racing through every stop.
+    if (Math.abs(goal - u) > 4) u = goal - Math.sign(goal - u) * 2;
     u = reduced ? goal : lerp(u, goal, 1 - Math.exp(-dt * 5.5));
     if (Math.abs(goal - u) < 0.0005) u = goal;
     renderPanel(u);

@@ -250,3 +250,5 @@ a{color:inherit}
 .yb-now[hidden]{display:none}
 @media (max-width:959px){.credit3d{right:8px;bottom:auto;top:4px;max-width:70%}}
 @media (prefers-reduced-motion:reduce){.ov .gripple{animation:none}}
+.ov.is3d .dot .hopper{scale:.62}
+.ov.is3d .dot .shadow{scale:.62}
