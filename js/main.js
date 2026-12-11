@@ -16,7 +16,7 @@
   const smooth = t => t * t * (3 - 2 * t);
 
   /* Scroll pacing, in screen heights: the intro, each story, and the closing view. */
-  const INTRO = 1, STEP = 1.15, END = 1.1;
+  const INTRO = 1.6, STEP = 1.15, END = 1.1;
 
   /* Areas of impact: the 17 fields of interest grouped under the foundation's Impact Agenda colors. */
   const THEMES = {
@@ -34,6 +34,9 @@
   E.forEach(e => { const k = e.lat + ',' + e.lng; e.k = (groups[k] = (groups[k] || 0) + 1) - 1; });
   E.forEach(e => { const r = e.k ? 7.2 * Math.sqrt(e.k) : 0, a = e.k * 2.39996; e.ox = r * Math.cos(a); e.oy = r * Math.sin(a); });
   const places = Object.keys(groups).length;
+  // Unique places: in 3D each one gets a single beam, with its stories clustered at the top.
+  const PL = [], plIdx = {};
+  E.forEach(e => { const k = e.lat + ',' + e.lng; if (!(k in plIdx)) { plIdx[k] = PL.length; PL.push({lat:e.lat, lng:e.lng}); } e.pk = plIdx[k]; });
 
   /* ---------- Story slides ---------- */
   const imgSrc = f => 'assets/img/' + encodeURIComponent(f);
@@ -73,8 +76,7 @@
     fig.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
 
-  $('#introLegend').innerHTML = ORDER.map(k => `<li style="--c:${THEMES[k].color}"><i></i><span>${THEMES[k].name}<small>${THEMES[k].desc}</small></span></li>`).join('');
-  $('#legend').innerHTML = ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
+  $('#legend').innerHTML = '<span class="caps">Key · tap to show or hide</span>' + ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
   const years = E[N-1].y - E[0].y;
   $('#stats').innerHTML = `<div><dt>${N}</dt><dd>moments</dd></div><div><dt>${places}</dt><dd>places on the map</dd></div><div><dt>${years}</dt><dd>years, ${E[0].y} to ${E[N-1].y}</dd></div>`;
 
@@ -106,7 +108,7 @@
   }
   function mapState(u){
     if (u >= N) { const endT = clamp(u - N); return {i:N - 1, tp:0, endT, final:endT >= 0.98}; }
-    if (u <= 1) return {i:0, tp:0, endT:0, final:false};
+    if (u <= 1) return {i:0, tp:0, endT:0, final:false, intro:u}; // intro: 0 wide over Northeast Ohio, 1 at the first dot
     const i = Math.floor(u - 1), t = u - 1 - i;
     return {i, tp:smooth(clamp((t - 0.15) / 0.6)), endT:0, final:false}; // travel mid-gap, rest while a story is read
   }
@@ -134,32 +136,44 @@
   }
 
   /* ---------- Map ---------- */
-  let engine = null, svg, gSegs, gDots, pulse, head, label;
+  let engine = null, svg, gBeams, gSegs, gDots, pulse, head, label, gRipple;
+  const beams = [];
   const segs = [], dots = [], dotOn = new Array(N).fill(false);
   let zoomOffset = 0, userMoved = false, cam = null, lastActive = -1, finalMode = false;
   const tip = $('#tip');
 
   function buildOverlay(){
     svg = engine.svg;
-    gSegs = svgEl('g', {}); gDots = svgEl('g', {});
-    svg.append(gSegs, gDots);
+    gBeams = svgEl('g', {}); gSegs = svgEl('g', {}); gDots = svgEl('g', {});
+    svg.append(gBeams, gSegs, gDots);
+    svg.classList.toggle('is3d', !!engine.beams);
+    if (engine.beams) {
+      gRipple = svgEl('ellipse', {class:'gripple', cx:0, cy:0, rx:16, ry:6}); gBeams.appendChild(gRipple);
+      PL.forEach(() => {
+        const g = svgEl('g', {class:'beam'}); g.style.display = 'none';
+        g.append(svgEl('ellipse', {class:'foot', rx:5, ry:2}), svgEl('line', {}));
+        gBeams.appendChild(g); beams.push(g);
+      });
+    }
     for (let j = 0; j < N; j++) {
       const c = THEMES[E[j].th].color;
       const p = svgEl('path', {class:'seg', stroke:c}); p.style.display = 'none'; gSegs.appendChild(p); segs.push(p);
-      const g = svgEl('g', {class:'dot off', 'data-i':j}); g.style.setProperty('--dl', ((j * 0.37) % 3.2).toFixed(2) + 's');
-      g.appendChild(svgEl('circle', {r: E[j].th === 'org' ? 4.8 : 5.8, fill:c}));
+      const g = svgEl('g', {class:'dot off', 'data-i':j}); g.style.setProperty('--dl', (-((j * 0.61) % 1.9)).toFixed(2) + 's');
+      const r = E[j].th === 'org' ? 4.8 : 5.8, hop = svgEl('g', {class:'hopper'});
+      hop.appendChild(svgEl('circle', {r, fill:c}));
+      g.append(svgEl('ellipse', {class:'shadow', cx:0, cy:r + 1.5, rx:r * 0.8, ry:r * 0.3}), hop);
       gDots.appendChild(g); dots.push(g);
     }
     head = svgEl('circle', {class:'head', r:4.5}); head.style.display = 'none';
     pulse = svgEl('g', {class:'pulse'});
-    pulse.append(svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}),
-                 svgEl('circle', {class:'flash', r:7}), svgEl('circle', {class:'core', r:7}));
+    const bigHop = svgEl('g', {class:'hopper'}); bigHop.appendChild(svgEl('circle', {class:'core', r:8}));
+    pulse.append(svgEl('ellipse', {class:'ripple', cx:0, cy:9, rx:8, ry:3}), svgEl('ellipse', {class:'shadow', cx:0, cy:9.5, rx:7, ry:2.6}), bigHop);
     svg.append(head, pulse);
     label = document.createElement('div'); label.className = 'pin-label'; stage.appendChild(label);
 
     gDots.addEventListener('pointerover', ev => {
       const g = ev.target.closest('.dot'); if (!g) return;
-      const e = E[+g.dataset.i], th = THEMES[e.th], p = P[+g.dataset.i];
+      const e = E[+g.dataset.i], th = THEMES[e.th], p = P[+g.dataset.i]; if (!p) return;
       tip.innerHTML = `<span class="caps" style="--c:${th.color}"><i></i>${esc(e.d)} · ${esc(th.name)}</span><b>${esc(e.t)}</b>`;
       tip.style.left = p.x + 'px'; tip.style.top = p.y + 'px'; tip.hidden = false;
     });
@@ -167,8 +181,25 @@
     gDots.addEventListener('click', ev => { const g = ev.target.closest('.dot'); if (g) { setCollapsed(false); goTo(+g.dataset.i + 1, true); } });
   }
 
-  let P = [];
-  function projectAll(){ P = E.map(e => { const p = engine.project(e.lat, e.lng); return {x:p.x + e.ox, y:p.y + e.oy}; }); }
+  let P = [], PG = [], PT = [];
+  const TIGHT = 0.5; // 3D: stories at one building cluster tightly at the top of its beam
+  function projectAll(){
+    if (engine.beams) {
+      PT = PL.map(p => engine.project(p.lat, p.lng)); PG = PL.map(p => engine.ground(p.lat, p.lng));
+      P = E.map(e => { const p = PT[e.pk]; return p ? {x:p.x + e.ox * TIGHT, y:p.y + e.oy * TIGHT} : null; });
+    } else P = E.map(e => { const p = engine.project(e.lat, e.lng); return {x:p.x + e.ox, y:p.y + e.oy}; });
+  }
+  // 3D: the dotted path flies through the sky from one beam top to the next.
+  function arc3D(j, t){
+    const a = E[j-1], b = E[j], pts = engine.arc(a, b, t), n = pts.length - 1;
+    let d = '', pen = false, end = null;
+    pts.forEach((p, k) => {
+      if (!p) { pen = false; return; }
+      const f = n ? k / n * t : 0, x = p.x + lerp(a.ox, b.ox, f) * TIGHT, y = p.y + lerp(a.oy, b.oy, f) * TIGHT;
+      d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true; end = {x, y};
+    });
+    return {d, end};
+  }
 
   // A gentle arc from a to b; returns path data for the first `t` of it.
   function arc(a, b, j, t){
@@ -190,47 +221,74 @@
     const active = Math.min(revealed, N - 1);
     const traveling = !final && tp > 0.001 && tp < 0.999 && i < N - 1;
 
+    const top = engine.beams ? new Array(PL.length).fill(-1) : null;
     for (let j = 0; j < N; j++) {
       const vis = j <= revealed && shown[E[j].th];
+      if (vis && top) top[E[j].pk] = j;
       if (vis !== dotOn[j]) { dotOn[j] = vis; dots[j].setAttribute('class', vis ? 'dot on' : 'dot off'); }
-      if (vis) {
+      if (vis && !P[j]) dots[j].style.display = 'none';
+      else if (vis) {
+        dots[j].style.display = '';
         dots[j].setAttribute('transform', `translate(${P[j].x.toFixed(1)} ${P[j].y.toFixed(1)})`);
         dots[j].classList.toggle('old', j < active - 6);
+        // The place being read about is drawn by the bigger hopping marker; hide its small dot so they never double up.
+        dots[j].style.visibility = (!final && j === active) ? 'hidden' : '';
       }
       const sp = segs[j]; // segment j runs from entry j-1 to entry j
       let st = 0;
       if (j >= 1 && shown[E[j].th]) { if (j <= revealed) st = 1; else if (traveling && j === i + 1) st = tp; }
       if (!st) { if (sp.style.display !== 'none') sp.style.display = 'none'; continue; }
-      const a = arc(P[j-1], P[j], j, st);
+      const a = engine.beams ? arc3D(j, st) : arc(P[j-1], P[j], j, st);
+      if (!a.d) { sp.style.display = 'none'; continue; }
       sp.setAttribute('d', a.d);
       sp.style.display = '';
       const age = revealed - j;
       sp.classList.toggle('live', (st < 1 || age === 0) && !final);
       sp.style.opacity = final ? 0.16 : (st < 1 ? 1 : Math.max(0.1, 0.8 * Math.pow(0.8, age)));
-      if (st < 1) { head.setAttribute('cx', a.end.x); head.setAttribute('cy', a.end.y); }
+      if (st < 1 && a.end) { head.setAttribute('cx', a.end.x); head.setAttribute('cy', a.end.y); }
+    }
+    if (top) {
+      beams.forEach((g, k) => {
+        const j = top[k], b = PT[k], gr = PG[k];
+        if (j < 0 || !b || !gr) { if (g.style.display !== 'none') g.style.display = 'none'; return; }
+        g.style.display = '';
+        g.style.setProperty('--c', THEMES[E[j].th].color);
+        g.classList.toggle('now', !final && k === E[active].pk);
+        g.firstChild.setAttribute('transform', `translate(${gr.x.toFixed(1)} ${gr.y.toFixed(1)})`);
+        const l = g.lastChild; l.setAttribute('x1', gr.x.toFixed(1)); l.setAttribute('y1', gr.y.toFixed(1)); l.setAttribute('x2', b.x.toFixed(1)); l.setAttribute('y2', (b.y + 6).toFixed(1));
+      });
+      const g0 = PG[E[active].pk];
+      gRipple.style.display = g0 && !final ? '' : 'none';
+      if (g0) { gRipple.setAttribute('transform', `translate(${g0.x.toFixed(1)} ${g0.y.toFixed(1)})`); gRipple.style.setProperty('--c', THEMES[E[active].th].color); }
     }
     head.style.display = traveling ? '' : 'none';
     if (traveling) { head.style.setProperty('--c', THEMES[E[i+1].th].color); head.setAttribute('fill', THEMES[E[i+1].th].color); }
 
     // The pulse sits on the place being read about.
     pulse.style.setProperty('--c', THEMES[E[active].th].color);
-    pulse.setAttribute('transform', `translate(${P[active].x.toFixed(1)} ${P[active].y.toFixed(1)})`);
-    pulse.style.display = final ? 'none' : '';
+    const pa = P[active] || {x:-999, y:-999};
+    pulse.setAttribute('transform', `translate(${pa.x.toFixed(1)} ${pa.y.toFixed(1)})`);
+    pulse.style.display = final || !P[active] ? 'none' : '';
     pulse.style.opacity = traveling ? (1 - tp) : 1;
     label.classList.toggle('hide', final || traveling);
-    label.style.left = P[active].x + 'px'; label.style.top = P[active].y + 'px';
+    label.style.left = pa.x + 'px'; label.style.top = pa.y + 'px';
     if (active !== lastActive) label.textContent = `${E[active].y} · ${E[active].t.length > 38 ? E[active].t.slice(0, 36) + '…' : E[active].t}`;
     svg.classList.toggle('final', final);
     updateChrome(active, i, tp, final);
   }
 
   /* ---------- Year badge, rail, panel header ---------- */
+  const ybNow = $('#ybNow');
   const ybYear = $('#ybYear'), ybEyebrow = $('#ybEyebrow'), ybTheme = $('#ybTheme'), railFill = $('#railFill'), railThumb = $('#railThumb');
   function updateChrome(active, i, tp, final){
     const y = final ? Y1 : (i < N - 1 ? lerp(E[i].y, E[i+1].y, tp) : E[N-1].y);
     railFill.style.height = yPct(y) + '%';
     railThumb.style.top = yPct(y) + '%';
+    // The map shows the city as it is now; a quiet reminder that each place looked different then.
+    const intro = S.intro != null && S.intro < 0.98;
+    ybNow.hidden = final || intro;
     if (active === lastActive && final === finalMode) return;
+    ybNow.textContent = `Today's view. This place has changed since ${E[active].y}.`;
     lastActive = active; finalMode = final;
     const e = E[active], th = THEMES[e.th];
     const year = final ? `${Y0}–${Y1}` : String(e.y);
@@ -265,6 +323,28 @@
 
   /* ---------- Camera ---------- */
   function cameraTarget(){
+    const near = storyTarget();
+    const it = S.intro == null ? 1 : S.intro;
+    if (it >= 1) return near;
+    // The opening: a wide satellite view of Northeast Ohio that swoops down to the first dot as you scroll.
+    const A = viewArea(), w = A.x1 - A.x0, h = A.y1 - A.y0;
+    const wide = offsetCenter(coreCenter.lat, coreCenter.lng, fitZoom(core, w, h, 0.95) - 0.35 + zoomOffset, A);
+    // Glide the first dot's on-screen position from where it sits in the wide view to its framed spot,
+    // so it stays in sight the whole way down instead of drifting off while the zoom changes.
+    const k = smooth(it), z = lerp(wide.zoom, near.zoom, k);
+    const pw = world(E[0].lat, E[0].lng), cw = world(wide.lat, wide.lng), cn = world(near.lat, near.lng);
+    const sw = Math.pow(2, wide.zoom), sn = Math.pow(2, near.zoom), s = Math.pow(2, z);
+    const ox = lerp((pw.x - cw.x) * sw, (pw.x - cn.x) * sn, k), oy = lerp((pw.y - cw.y) * sw, (pw.y - cn.y) * sn, k);
+    const c = unworld(pw.x - ox / s, pw.y - oy / s);
+    return {lat:c.lat, lng:c.lng, zoom:z};
+  }
+  // Shift the camera so a place sits in the middle of the uncovered part of the map.
+  function offsetCenter(lat, lng, zoom, A){
+    const fx = (A.x0 + A.x1) / 2, fy = (A.y0 + A.y1) / 2, sc = Math.pow(2, zoom);
+    const wp = world(lat, lng), c = unworld(wp.x + (A.W / 2 - fx) / sc, wp.y + (A.H / 2 - fy) / sc);
+    return {lat:c.lat, lng:c.lng, zoom};
+  }
+  function storyTarget(){
     const A = viewArea();
     const w = A.x1 - A.x0, h = A.y1 - A.y0;
     // Closer at the start, when there are only a few dots, easing back a little as the map fills.
@@ -278,10 +358,54 @@
       const zTravel = Math.min(zClose, fitZoom([a, b], w, h, 0.6) + zoomOffset);
       t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:zClose + (zTravel - zClose) * Math.sin(Math.PI * k)};
     }
-    // Shift the camera so the place sits in the middle of the uncovered part of the map.
-    const fx = (A.x0 + A.x1) / 2, fy = (A.y0 + A.y1) / 2, sc = Math.pow(2, t.zoom);
-    const wp = world(t.lat, t.lng), c = unworld(wp.x + (A.W / 2 - fx) / sc, wp.y + (A.H / 2 - fy) / sc);
-    return {lat:c.lat, lng:c.lng, zoom:t.zoom};
+    return offsetCenter(t.lat, t.lng, t.zoom, A);
+  }
+
+  /* ---------- 3D flight ----------
+     The camera flies low between places, facing the way it travels, and climbs for longer trips so the
+     city slides by underneath. Approximate (citywide or countywide) points are framed from higher up. */
+  const D2R = Math.PI / 180;
+  const distM = (a, b) => Math.hypot((b.lng - a.lng) * 111320 * Math.cos(a.lat * D2R), (b.lat - a.lat) * 110540);
+  const bearing = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * D2R), b.lat - a.lat) / D2R;
+  const angLerp = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+  // Heading per story. Travel turns the camera toward where it is going. When the next story is at the same
+  // building, the camera swings 20 to 45 degrees around it instead, so a run of downtown stories circles
+  // the block and shows it from a new side each time. Tilt varies a little so the angle above it changes too.
+  const HEAD = [], TILT = [];
+  { let h = 12, run = 0; E.forEach((e, k) => {
+      const d = k ? distM(E[k-1], e) : 0;
+      if (k && d > 450) { h += clamp((((bearing(E[k-1], e) - h) % 360) + 540) % 360 - 180, -50, 50); run = 0; }
+      else if (k && d < 120) { h += 20 + 25 * ((k * 0.618034) % 1); run++; }
+      else run = 0;
+      HEAD.push(h); TILT.push(run ? [0, 9, 4, 13, 2][run % 5] : 0);
+  }); }
+  const zNear = e => (engine.photoreal ? (e.ap ? 15.3 : 17.3) : (e.ap ? 14.4 : 15.9)) + zoomOffset;
+  function flightTarget(){
+    const A = viewArea(), w = A.x1 - A.x0, h = A.y1 - A.y0;
+    let t;
+    if (S.intro != null && S.intro < 1) {
+      // Start high over the region looking north toward Lake Erie, then glide down onto the first place.
+      const k = smooth(S.intro), kp = 1 - Math.pow(1 - k, 2.2), e = E[0], from = {lat:41.33, lng:-81.62};
+      t = {lat:lerp(from.lat, e.lat, kp), lng:lerp(from.lng, e.lng, kp), zoom:lerp(9.4 + zoomOffset, zNear(e), k), heading:angLerp(-20, HEAD[0], k)};
+    } else if (S.endT > 0) {
+      const k = smooth(S.endT), e = E[N-1], zAll = fitZoom(core, w, h, 0.8) - 0.15 + zoomOffset;
+      t = {lat:lerp(e.lat, coreCenter.lat - 0.02, k), lng:lerp(e.lng, coreCenter.lng, k), zoom:lerp(zNear(e), zAll, k), heading:angLerp(HEAD[N-1], 8, k)};
+    } else {
+      const a = E[S.i], b = E[Math.min(S.i + 1, N - 1)], k = S.tp, d = distM(a, b);
+      const climb = clamp(0.85 * Math.log2(Math.max(d, 1) / 250), 0, 4.2);
+      t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:lerp(zNear(a), zNear(b), k) - climb * Math.sin(Math.PI * k), heading:angLerp(HEAD[S.i], HEAD[Math.min(S.i + 1, N - 1)], smooth(k)), tilt:lerp(TILT[S.i], TILT[Math.min(S.i + 1, N - 1)], smooth(k))};
+    }
+    t.focus = {x:(A.x0 + A.x1) / 2, y:(A.y0 + A.y1) / 2};
+    return t;
+  }
+  let lastWatch = '';
+  function watchPlaces(){
+    const key = S.final ? 'f' : S.i;
+    if (key === lastWatch || !engine.watch) return;
+    lastWatch = key;
+    const a = PL[E[S.i].pk], b = PL[E[Math.min(S.i + 1, N - 1)].pk];
+    const seen = [...new Set(E.slice(0, S.final ? N : S.i + 1).map(e => e.pk))].map(k => PL[k]);
+    engine.watch([a, b, a, b, a, b, ...seen]);
   }
 
   /* ---------- Frame loop ---------- */
@@ -290,6 +414,8 @@
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     const goal = uFor(scrollY);
     // Glide toward the scroll position instead of jumping with each wheel notch.
+    // A big jump (the rail, "Skip to the end", a dot click) skips ahead instead of racing through every stop.
+    if (Math.abs(goal - u) > 4) u = goal - Math.sign(goal - u) * 2;
     u = reduced ? goal : lerp(u, goal, 1 - Math.exp(-dt * 5.5));
     if (Math.abs(goal - u) < 0.0005) u = goal;
     renderPanel(u);
@@ -297,16 +423,22 @@
       S = mapState(u);
       const free = S.final && userMoved;
       engine.setInteractive(S.final);
+      // Satellite while wide; fades to the clean map as the camera nears the first dot.
+      engine.setImagery(1 - smooth(clamp(((S.intro == null ? 1 : S.intro) - 0.35) / 0.5)));
       let moved = false;
+      const fly = engine.kind === '3d';
+      if (fly) watchPlaces();
       if (!free) {
-        const tg = cameraTarget();
-        if (!cam) { cam = {...tg}; engine.setCamera(cam.lat, cam.lng, cam.zoom); moved = true; }
-        const k = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
+        const tg = fly ? flightTarget() : cameraTarget();
+        if (!cam) { cam = {...tg}; engine.setCamera(cam.lat, cam.lng, cam.zoom, tg); moved = true; }
+        const k = reduced ? 1 : 1 - Math.exp(-dt * (fly ? 3.2 : 4.5));
         const nc = {lat:lerp(cam.lat, tg.lat, k), lng:lerp(cam.lng, tg.lng, k), zoom:lerp(cam.zoom, tg.zoom, k)};
-        if (Math.abs(nc.lat - cam.lat) > 1e-7 || Math.abs(nc.lng - cam.lng) > 1e-7 || Math.abs(nc.zoom - cam.zoom) > 1e-4) {
-          cam = nc; engine.setCamera(cam.lat, cam.lng, cam.zoom); moved = true;
+        if (fly) { nc.heading = angLerp(cam.heading, tg.heading, k); nc.tilt = lerp(cam.tilt || 0, tg.tilt || 0, k); nc.focus = tg.focus; }
+        if (Math.abs(nc.lat - cam.lat) > 1e-7 || Math.abs(nc.lng - cam.lng) > 1e-7 || Math.abs(nc.zoom - cam.zoom) > 1e-4 || (fly && Math.abs(nc.heading - cam.heading) > 1e-3)) {
+          cam = nc; engine.setCamera(cam.lat, cam.lng, cam.zoom, nc); moved = true;
         }
       }
+      if (fly) moved = true; // tiles and ground heights keep refining, so redraw the overlay every frame
       const key = `${S.i}|${S.tp.toFixed(4)}|${S.final}|${S.endT > 0}`;
       // Google redraws through its overlay (engine.onChange) after the camera moves; render here otherwise.
       if ((key !== lastKey || moved) && !(moved && engine.kind === 'google')) render();
@@ -367,10 +499,18 @@
   /* ---------- Start ---------- */
   measure();
   requestAnimationFrame(frame);
-  window.createMapEngine($('#map'), CFG, {lat:E[0].lat, lng:E[0].lng, zoom:14}).then(eng => {
+  // The 3D flight runs on browsers with WebGL, unless the visitor prefers reduced motion or adds ?2d to the address.
+  const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+  const use3D = gl && !reduced && !/[?&]2d\b/.test(location.search) && CFG.mode3d !== false;
+  const start = {lat:coreCenter.lat, lng:coreCenter.lng, zoom:10};
+  const make2D = () => window.createMapEngine($('#map'), CFG, start);
+  const make = use3D
+    ? import(new URL('js/engine3d.js', location.href).href).then(m => m.create3D($('#map'), CFG, start)).catch(err => { console.warn('3D map unavailable, using the flat map', err); return make2D(); })
+    : make2D();
+  make.then(eng => {
     engine = eng;
     buildOverlay();
-    engine.onChange(render);
+    if (engine.kind !== '3d') engine.onChange(render);
     engine.onUserMove(() => { if (S.final) userMoved = true; });
     const chip = $('#loadchip'); chip.classList.add('done'); setTimeout(() => { chip.hidden = true; }, 600);
     render();
