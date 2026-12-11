@@ -43,13 +43,15 @@
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
 <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
 </svg>
 
 <header class="topnav" id="nav">
   <a href="#" id="homeLink" aria-label="Cleveland Foundation, back to the start"><span class="brand-logo" aria-hidden="true"></span></a>
   <span class="topnav-title caps">Across History</span>
   <div class="topnav-actions">
-    <button class="btn-text" id="skipEnd" type="button">Skip to the end</button>
+    <a class="btn btn-primary btn-nav" href="https://tcfgivingplatform.org/donate/details"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg>Give Now</a>
   </div>
 </header>
 
@@ -90,7 +92,7 @@
         <span class="ph-title" id="phTitle"></span>
       </div>
       <button class="ph-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panelBody">
-        <span class="sr" id="toggleLabel">Hide the story panel</span><svg class="ic" aria-hidden="true"><use href="#i-collapse"/></svg>
+        <span class="sr" id="toggleLabel">Hide the story panel</span><span class="tg-text" aria-hidden="true">Show story</span><svg class="ic" aria-hidden="true"><use href="#i-collapse"/></svg>
       </button>
     </div>
     <div class="pv" id="panelBody">
@@ -116,9 +118,16 @@
         </div></section>
       </div>
     </div>
+    <!-- Step through the stories without scrolling. Stays visible when the panel is collapsed. -->
+    <!-- Next and Back lead: the main way through the stories (scrolling still works). Stays when collapsed. -->
+    <nav class="pnav" aria-label="Story navigation">
+      <button class="pnav-back" id="prevBtn" type="button" aria-label="Previous story"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="btn btn-primary pnav-next" id="nextBtn" type="button"><span id="nextLabel">Begin</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <span class="sr" id="pnavCount" aria-live="polite"></span>
+    </nav>
     <div class="pcta">
-      <a class="btn btn-primary" href="https://tcfgivingplatform.org/register/contact"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg>Join the Community</a>
-      <a class="btn btn-secondary" href="https://tcfgivingplatform.org/donate/details"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg>Give Now</a>
+      <a class="btn btn-secondary" href="https://tcfgivingplatform.org/register/contact"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg>Join the Community</a>
+      <button class="btn-text" id="skipEnd" type="button">Skip to the end</button>
     </div>
   </aside>
 </main>

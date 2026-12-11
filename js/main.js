@@ -340,6 +340,7 @@
       for (let k = cur + 1; k <= cur + 4; k++) loadImages(k);
       loadImages(cur - 1);
       lastSlide = cur;
+      updateNav(cur);
     }
   }
 
@@ -471,8 +472,31 @@
   }
 
   /* ---------- Navigation ---------- */
+  let navTarget = null, navT = 0;
   function goTo(slide, smoothScroll){
-    scrollTo({top:scrollFor(clamp(slide, 0, N + 1)), behavior: smoothScroll && !reduced ? 'smooth' : 'instant'});
+    navTarget = clamp(slide, 0, N + 1); navT = performance.now();
+    scrollTo({top:scrollFor(navTarget), behavior: smoothScroll && !reduced ? 'smooth' : 'instant'});
+  }
+  // Next and Back glide one story at a time. Quick repeat taps keep counting from where the last tap was
+  // headed, rather than from wherever the glide has reached.
+  function step(d){
+    const here = navTarget != null && performance.now() - navT < 1200 ? navTarget : Math.round(uFor(scrollY));
+    goTo(here + d, true);
+  }
+  $('#nextBtn').addEventListener('click', () => step(1));
+  $('#prevBtn').addEventListener('click', () => step(-1));
+  addEventListener('keydown', ev => {
+    if (ev.target.closest && ev.target.closest('input,textarea,select,.rail')) return;
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
+  });
+  const skipBtn = $('#skipEnd'), nextLabel = $('#nextLabel'), pnavCount = $('#pnavCount'), prevBtn = $('#prevBtn'), nextBtn = $('#nextBtn');
+  function updateNav(cur){
+    nextLabel.textContent = cur === 0 ? 'Begin' : cur >= N ? 'See the whole map' : 'Next story';
+    nextBtn.hidden = cur >= N + 1;
+    skipBtn.hidden = cur >= N + 1; // already at the end
+    prevBtn.disabled = cur === 0;
+    pnavCount.textContent = cur === 0 ? `${N} moments` : cur > N ? `${Y0} to ${Y1}` : `${cur} of ${N}`;
   }
   function railYear(ev){
     const r = rail.querySelector('.rail-track').getBoundingClientRect();
@@ -515,6 +539,8 @@
     $('#toggleLabel').textContent = on ? 'Show the story panel' : 'Hide the story panel';
   }
   toggle.addEventListener('click', () => setCollapsed(!panel.classList.contains('collapsed')));
+  // When collapsed, the whole title bar opens the panel again, not just the arrow.
+  $('.ph').addEventListener('click', ev => { if (panel.classList.contains('collapsed') && !ev.target.closest('#panelToggle')) setCollapsed(false); });
 
   addEventListener('resize', () => {
     const u0 = uFor(scrollY), v0 = vh;
