@@ -8,6 +8,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Scroll through more than a century of the Cleveland Foundation's work and watch the map of Cleveland fill with the places where change was made.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Start the 3D map downloads while the page itself loads, instead of after the story is built -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://tile.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <!-- 3D map libraries, loaded only when the 3D flight runs (js/engine3d.js) -->
@@ -21,6 +24,12 @@
     "3d-tiles-renderer/core/plugins": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.4/build/index.core-plugins.js"
   }
 }
+</script>
+<script>
+  // Visitors who will get the 3D flight start downloading it now (the same test as js/main.js).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]2d\b/.test(location.search))
+    ['three@0.187.0/build/three.module.js', '3d-tiles-renderer@0.5.4/build/index.three.js', '3d-tiles-renderer@0.5.4/build/index.plugins.js']
+      .forEach(f => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = 'https://cdn.jsdelivr.net/npm/' + f; document.head.appendChild(l); });
 </script>
 </head>
 <body>
