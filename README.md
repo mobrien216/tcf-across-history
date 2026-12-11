@@ -1,6 +1,6 @@
 # Across History
 
-A scroll-driven map of the Cleveland Foundation's work, 1914 to 2014. It opens on one pulsing dot (1914). As visitors scroll the stories on the right, a dotted path travels from each place to the next and a new dot pops onto the map. Recent paths are strongest and older ones fade. At the end, all 277 moments are on the map, each dot clickable, with calls to join the community or give.
+A scroll-driven map of the Cleveland Foundation's work, 1914 to 2014. It opens on one pulsing dot (1914). As visitors scroll, one story at a time glides up in the panel on the right (with its photos from the centennial site), a dotted path travels to the next place and a new dot pops onto the map. Recent paths are strongest and older ones fade. At the end, all 277 moments are on the map and each dot is clickable. The panel can be collapsed; its Join the Community and Give Now buttons always stay on screen.
 
 Built as its own landing page, ready to sit behind a custom domain or become the "See Across History" feature on the Giving Platform. Styling follows Component Library 3.2 (tokens, type, buttons, chips, panels).
 
@@ -13,7 +13,8 @@ Built as its own landing page, ready to sit behind a custom domain or become the
 | Story, scroll and animation logic | `js/main.js` |
 | Map engines (Google Maps, keyless fallback) | `js/engine.js` |
 | The 277 entries with coordinates | `js/entries.js` (generated) |
-| Source spreadsheet and geocodes | `data/` |
+| Source spreadsheet, geocodes, image list | `data/` |
+| Photos from the centennial timeline site (169 entries) | `assets/img/` |
 
 ## Colors: areas of impact
 

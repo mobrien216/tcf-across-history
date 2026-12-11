@@ -54,3 +54,12 @@ for r in rows:
 print(len(out),'built; missing',miss)
 open(sys.argv[1],'w',encoding='utf-8').write('/* Generated from data/TCF Centennial Timeline Entries.xlsx (277 entries). Coordinates: OpenStreetMap Nominatim for street addresses;\n   area-wide entries ("citywide", "countywide", "location not confirmed") use a representative point and carry ap:true. */\nwindow.ENTRIES = '+json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('},{','},\n{')+';\n')
 import collections;print(collections.Counter(e['th'] for e in out))
+
+# Images: each timeline entry's photos from the centennial site (see data/eventimages.json), copied into assets/img.
+import re as _re
+imgs=json.load(open('data/eventimages.json'));sizes=json.load(open('data/imagesizes.json'))
+for e in out:
+  m=_re.search(r'eid=(\d+)',e['u'] or '')
+  e['im']=[[f,*sizes[f]] for f in imgs.get(m.group(1),[])] if m else []
+print(sum(1 for e in out if e['im']),'entries with images')
+open(sys.argv[1],'w',encoding='utf-8').write('/* Generated from data/TCF Centennial Timeline Entries.xlsx (277 entries). Coordinates: OpenStreetMap Nominatim for street addresses;\n   area-wide entries ("citywide", "countywide", "location not confirmed") use a representative point and carry ap:true.\n   im: [file in assets/img, width, height] from the centennial timeline site. */\nwindow.ENTRIES = '+json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('},{','},\n{')+';\n')

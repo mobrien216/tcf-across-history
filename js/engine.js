@@ -79,7 +79,7 @@
       setTimeout(ok, 8000);
     });
     return {
-      kind:'google', svg, maxZoomStory:13,
+      kind:'google', svg, maxZoomStory:15,
       project(lat,lng){ const p = layer.getProjection(); if (!p) return {x:-9999,y:-9999}; const d = p.fromLatLngToDivPixel(new g.LatLng(lat,lng)); return {x:d.x - origin.x, y:d.y - origin.y}; },
       setCamera(lat,lng,zoom){ map.moveCamera({center:{lat,lng}, zoom: cfg.mapId ? zoom : Math.round(zoom)}); },
       getCamera(){ const c = map.getCenter(); return {lat:c.lat(), lng:c.lng(), zoom:map.getZoom()}; },
@@ -115,7 +115,7 @@
     await new Promise(r => setTimeout(r, 50));
     sync();
     return {
-      kind:'leaflet', svg, maxZoomStory:13.4,
+      kind:'leaflet', svg, maxZoomStory:15.3,
       project(lat,lng){ const p = map.latLngToContainerPoint([lat,lng]); return {x:p.x, y:p.y}; },
       setCamera(lat,lng,zoom){ map.setView([lat,lng], zoom, {animate:false}); },
       getCamera(){ const c = map.getCenter(); return {lat:c.lat, lng:c.lng, zoom:map.getZoom()}; },

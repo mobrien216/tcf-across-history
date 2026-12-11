@@ -1,6 +1,7 @@
-/* Across History: scroll the stories on the right; the map on the left follows with a dotted path from
-   each place to the next. Every entry becomes a dot in its Impact Agenda color, and by the end the whole
-   map is full. Engine-agnostic: see js/engine.js. */
+/* Across History: the page scrolls an empty track. Scroll position becomes a smoothed "story position" u
+   that drives both the story panel (one story glides up at a time) and the map (a dotted path travels to
+   the next place and a new dot pops in). Every entry is a dot in its Impact Agenda color; by the end the
+   whole map is full. Engine-agnostic: see js/engine.js. */
 (function(){
   const E = window.ENTRIES || [];
   const N = E.length;
@@ -14,22 +15,19 @@
   const lerp = (a,b,t) => a + (b - a) * t;
   const smooth = t => t * t * (3 - 2 * t);
 
+  /* Scroll pacing, in screen heights: the intro, each story, and the closing view. */
+  const INTRO = 1, STEP = 1.15, END = 1.1;
+
   /* Areas of impact: the 17 fields of interest grouped under the foundation's Impact Agenda colors. */
   const THEMES = {
-    region:{name:'Grow Our Region', color:'#1A8DA9', desc:'Arts and culture, environment, science and civic life',
-      cta:'Help Greater Cleveland keep growing for everyone.'},
-    neigh:{name:'Vibrant Neighborhoods', color:'#C0629A', desc:'Housing, community development, safety and recreation',
-      cta:'Help neighborhoods like this one thrive.'},
-    pros:{name:'Connect People to Prosperity', color:'#EE7331', desc:'Education, opportunity and civil rights',
-      cta:'Open doors to opportunity for more of your neighbors.'},
-    well:{name:'Well-being', color:'#CB1E4B', desc:'Health and human services',
-      cta:'Help more neighbors stay healthy and cared for.'},
-    org:{name:'Philanthropy and the Foundation', color:'#086C43', desc:'The gifts, leaders and milestones that built the foundation',
-      cta:'Giving was invented here. Your gift writes the next chapter.'}
+    region:{name:'Grow Our Region', color:'#1A8DA9', desc:'Arts and culture, environment, science and civic life'},
+    neigh:{name:'Vibrant Neighborhoods', color:'#C0629A', desc:'Housing, community development, safety and recreation'},
+    pros:{name:'Connect People to Prosperity', color:'#EE7331', desc:'Education, opportunity and civil rights'},
+    well:{name:'Well-being', color:'#CB1E4B', desc:'Health and human services'},
+    org:{name:'Philanthropy and the Foundation', color:'#086C43', desc:'The gifts, leaders and milestones that built the foundation'}
   };
   const ORDER = ['region','neigh','pros','well','org'];
   const shown = Object.fromEntries(ORDER.map(k => [k, true]));
-  const LINKS = {join:'https://tcfgivingplatform.org/register/contact', give:'https://tcfgivingplatform.org/donate/details'};
 
   /* Entries that share one address bloom outward in a sunflower pattern so every one stays visible. */
   const groups = {};
@@ -37,25 +35,43 @@
   E.forEach(e => { const r = e.k ? 7.2 * Math.sqrt(e.k) : 0, a = e.k * 2.39996; e.ox = r * Math.cos(a); e.oy = r * Math.sin(a); });
   const places = Object.keys(groups).length;
 
-  /* ---------- Story cards ---------- */
-  const list = $('#stories');
-  list.innerHTML = E.map((e, i) => {
+  /* ---------- Story slides ---------- */
+  const imgSrc = f => 'assets/img/' + encodeURIComponent(f);
+  function photos(e){
+    if (!e.im || !e.im.length) return '';
+    const [f, w, h] = e.im[0];
+    const portrait = h > w * 1.05 || w < 220;
+    const thumbs = e.im.length > 1 ? `<div class="thumbs">${e.im.map(([g], k) =>
+      `<button type="button" aria-pressed="${k === 0}" aria-label="Show photo ${k + 1} of ${e.im.length}" data-f="${esc(g)}"><img data-src="${imgSrc(g)}" alt=""></button>`).join('')}</div>` : '';
+    return `<figure class="ph-img${portrait ? ' portrait' : ''}"><img class="main" data-src="${imgSrc(f)}" alt="Photo from the centennial timeline: ${esc(e.t)}" width="${w}" height="${h}">${thumbs}</figure>`;
+  }
+  const slidesHtml = E.map((e, i) => {
     const th = THEMES[e.th];
     const where = e.ab && /^Inferred|^Researched: foundation office/.test(e.ab) ? "The foundation's office at the time" : '';
-    return `<li class="story" id="s-${i+1}" data-i="${i}" style="--c:${th.color}">
-      <article class="story-card" aria-labelledby="t-${i}">
+    return `<section class="slide story" data-s="${i + 1}" style="--c:${th.color}" aria-labelledby="t-${i}"><div class="slide-in">
         <div class="meta"><span class="theme"><i></i>${esc(th.name)}</span><span class="when">${esc(e.d)}</span></div>
         <h2 class="t-h3" id="t-${i}">${esc(e.t)}</h2>
+        ${photos(e)}
         <p>${esc(e.b)}</p>
         <div class="where"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span><b>${esc(e.a)}</b>${e.ap ? '<span class="tag">Approximate</span>' : ''}${where ? `<small>${where}</small>` : ''}</span></div>
-        <div class="cta">
-          <p>${esc(th.cta)} To make this kind of impact, join the community and give today.</p>
-          <div class="btn-row"><a class="btn btn-sm btn-primary" href="${LINKS.join}">Join the community</a><a class="btn btn-sm btn-secondary" href="${LINKS.give}">Give</a></div>
-        </div>
         ${e.u ? `<a class="btn-text more" href="${esc(e.u)}" target="_blank" rel="noopener">Read the full story <svg class="ic" aria-hidden="true"><use href="#i-open"/></svg></a>` : ''}
-      </article></li>`;
+      </div></section>`;
   }).join('');
-  const cards = [...list.children];
+  $('#end').insertAdjacentHTML('beforebegin', slidesHtml);
+  $('#end').dataset.s = N + 1;
+  const slides = [...document.querySelectorAll('.slide')]; // 0 intro, 1..N stories, N+1 end
+  const loaded = new Array(slides.length).fill(false);
+  function loadImages(k){
+    if (k < 0 || k >= slides.length || loaded[k]) return;
+    loaded[k] = true;
+    slides[k].querySelectorAll('img[data-src]').forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+  }
+  $('#strip').addEventListener('click', ev => {
+    const b = ev.target.closest('.thumbs button'); if (!b) return;
+    const fig = b.closest('.ph-img');
+    fig.querySelector('.main').src = imgSrc(b.dataset.f);
+    fig.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
 
   $('#introLegend').innerHTML = ORDER.map(k => `<li style="--c:${THEMES[k].color}"><i></i><span>${THEMES[k].name}<small>${THEMES[k].desc}</small></span></li>`).join('');
   $('#legend').innerHTML = ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
@@ -71,33 +87,33 @@
   railTicks.innerHTML = [Y0, 1930, 1950, 1970, 1990, Y1].map(y => `<span style="top:${yPct(y)}%">${y}</span>`).join('');
   const marks = [...railMarks.children];
 
-  /* ---------- Scroll measurement ---------- */
-  let centers = [], endTop = 0, anchor = 0.5;
-  // The reading line: mid-screen on desktop (card centers); on phones, just below the pinned map (card tops).
-  function measure(){
-    const mc = document.querySelector('.map-col');
-    const phone = innerWidth < 960;
-    anchor = phone ? (mc.getBoundingClientRect().bottom + 8) / innerHeight : 0.5;
-    centers = cards.map(c => { const r = c.getBoundingClientRect(); return r.top + scrollY + (phone ? 0 : r.height / 2); });
-    endTop = $('#end').getBoundingClientRect().top + scrollY;
+  /* ---------- Scroll to story position ---------- */
+  // u: 0 intro, 1..N stories (u = k + 1 is entry k), N + 1 the closing view. Fractions are in between.
+  let vh = innerHeight, slideH = 600;
+  const scrollFor = u => vh * (u <= 1 ? u * INTRO : u <= N ? INTRO + (u - 1) * STEP : INTRO + (N - 1) * STEP + (u - N) * END);
+  function uFor(s){
+    const a = s / vh;
+    if (a <= INTRO) return a / INTRO;
+    const b = (a - INTRO) / STEP;
+    if (b <= N - 1) return 1 + b;
+    return clamp(N + (a - INTRO - (N - 1) * STEP) / END, N, N + 1);
   }
-  // Where the story stands: fractional index f (3.4 = 40% of the way from entry 4 to entry 5) and end progress.
-  function storyState(){
-    const mid = scrollY + innerHeight * anchor;
-    let i = 0, t = 0;
-    if (mid >= centers[N-1]) { i = N - 1; }
-    else if (mid > centers[0]) {
-      let lo = 0, hi = N - 1;
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (centers[m] <= mid) lo = m; else hi = m; }
-      i = lo; t = (mid - centers[i]) / (centers[i+1] - centers[i]);
-    }
-    const tp = smooth(clamp((t - 0.18) / 0.6)); // travel in the middle of the gap, rest while a card is centered
-    const endT = clamp((mid - centers[N-1]) / Math.max(1, endTop + innerHeight * 0.35 - centers[N-1]));
-    return {i, tp, endT, final: endT >= 1};
+  function measure(){
+    vh = innerHeight;
+    $('#track').style.height = (scrollFor(N + 1) + vh) + 'px';
+    if (!panel.classList.contains('collapsed')) slideH = $('#panelBody').clientHeight || slideH;
+    slides.forEach((s, k) => { s.style.top = (k * slideH) + 'px'; s.style.height = slideH + 'px'; });
+  }
+  function mapState(u){
+    if (u >= N) { const endT = clamp(u - N); return {i:N - 1, tp:0, endT, final:endT >= 0.98}; }
+    if (u <= 1) return {i:0, tp:0, endT:0, final:false};
+    const i = Math.floor(u - 1), t = u - 1 - i;
+    return {i, tp:smooth(clamp((t - 0.15) / 0.6)), endT:0, final:false}; // travel mid-gap, rest while a story is read
   }
 
   /* ---------- Mercator helpers for camera math ---------- */
   const world = (lat, lng) => { const s = Math.sin(lat * Math.PI / 180); return {x:(lng + 180) / 360 * 256, y:(0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256}; };
+  const unworld = (x, y) => ({lng:x / 256 * 360 - 180, lat:Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 256))) * 180 / Math.PI});
   function fitZoom(pts, w, h, pad){
     const ws = pts.map(p => world(p.lat, p.lng));
     const dx = Math.max(...ws.map(p => p.x)) - Math.min(...ws.map(p => p.x));
@@ -108,10 +124,19 @@
   const core = E.filter(e => Math.abs(e.lng + 81.65) < 0.6);
   const coreCenter = {lat:(Math.min(...core.map(e=>e.lat)) + Math.max(...core.map(e=>e.lat))) / 2, lng:(Math.min(...core.map(e=>e.lng)) + Math.max(...core.map(e=>e.lng))) / 2};
 
+  /* The part of the map not covered by the panel and rail: the camera frames each place in its middle. */
+  const stage = $('#stage'), panel = $('#panel');
+  function viewArea(){
+    const W = stage.clientWidth, H = stage.clientHeight, pr = panel.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    if (innerWidth < 960) return {W, H, x0:0, x1:W, y0:70, y1:pr.top - sr.top};
+    const right = panel.classList.contains('collapsed') ? W - 110 : pr.left - sr.left - 110; // room for the year rail
+    return {W, H, x0:200, x1:right, y0:0, y1:H};
+  }
+
   /* ---------- Map ---------- */
   let engine = null, svg, gSegs, gDots, pulse, head, label;
   const segs = [], dots = [], dotOn = new Array(N).fill(false);
-  let zoomOffset = 0, userMoved = false, cam = null, lastKey = '', lastActive = -1, finalMode = false;
+  let zoomOffset = 0, userMoved = false, cam = null, lastActive = -1, finalMode = false;
   const tip = $('#tip');
 
   function buildOverlay(){
@@ -122,7 +147,7 @@
       const c = THEMES[E[j].th].color;
       const p = svgEl('path', {class:'seg', stroke:c}); p.style.display = 'none'; gSegs.appendChild(p); segs.push(p);
       const g = svgEl('g', {class:'dot off', 'data-i':j}); g.style.setProperty('--dl', ((j * 0.37) % 3.2).toFixed(2) + 's');
-      g.appendChild(svgEl('circle', {r: E[j].th === 'org' ? 4.6 : 5.6, fill:c}));
+      g.appendChild(svgEl('circle', {r: E[j].th === 'org' ? 4.8 : 5.8, fill:c}));
       gDots.appendChild(g); dots.push(g);
     }
     head = svgEl('circle', {class:'head', r:4.5}); head.style.display = 'none';
@@ -130,20 +155,19 @@
     pulse.append(svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}), svgEl('circle', {class:'ring', r:7}),
                  svgEl('circle', {class:'flash', r:7}), svgEl('circle', {class:'core', r:7}));
     svg.append(head, pulse);
-    label = document.createElement('div'); label.className = 'pin-label'; $('#stage').appendChild(label);
+    label = document.createElement('div'); label.className = 'pin-label'; stage.appendChild(label);
 
     gDots.addEventListener('pointerover', ev => {
       const g = ev.target.closest('.dot'); if (!g) return;
-      const e = E[+g.dataset.i], th = THEMES[e.th], p = pos(+g.dataset.i);
+      const e = E[+g.dataset.i], th = THEMES[e.th], p = P[+g.dataset.i];
       tip.innerHTML = `<span class="caps" style="--c:${th.color}"><i></i>${esc(e.d)} · ${esc(th.name)}</span><b>${esc(e.t)}</b>`;
       tip.style.left = p.x + 'px'; tip.style.top = p.y + 'px'; tip.hidden = false;
     });
     gDots.addEventListener('pointerout', () => { tip.hidden = true; });
-    gDots.addEventListener('click', ev => { const g = ev.target.closest('.dot'); if (g) goTo(+g.dataset.i, true); });
+    gDots.addEventListener('click', ev => { const g = ev.target.closest('.dot'); if (g) { setCollapsed(false); goTo(+g.dataset.i + 1, true); } });
   }
 
   let P = [];
-  const pos = i => P[i];
   function projectAll(){ P = E.map(e => { const p = engine.project(e.lat, e.lng); return {x:p.x + e.ox, y:p.y + e.oy}; }); }
 
   // A gentle arc from a to b; returns path data for the first `t` of it.
@@ -173,8 +197,7 @@
         dots[j].setAttribute('transform', `translate(${P[j].x.toFixed(1)} ${P[j].y.toFixed(1)})`);
         dots[j].classList.toggle('old', j < active - 6);
       }
-      // segment j runs from entry j-1 to entry j
-      const sp = segs[j];
+      const sp = segs[j]; // segment j runs from entry j-1 to entry j
       let st = 0;
       if (j >= 1 && shown[E[j].th]) { if (j <= revealed) st = 1; else if (traveling && j === i + 1) st = tp; }
       if (!st) { if (sp.style.display !== 'none') sp.style.display = 'none'; continue; }
@@ -182,30 +205,26 @@
       sp.setAttribute('d', a.d);
       sp.style.display = '';
       const age = revealed - j;
-      const live = st < 1 || age === 0;
-      sp.classList.toggle('live', live && !final);
+      sp.classList.toggle('live', (st < 1 || age === 0) && !final);
       sp.style.opacity = final ? 0.16 : (st < 1 ? 1 : Math.max(0.1, 0.8 * Math.pow(0.8, age)));
       if (st < 1) { head.setAttribute('cx', a.end.x); head.setAttribute('cy', a.end.y); }
     }
     head.style.display = traveling ? '' : 'none';
-    if (traveling) head.style.setProperty('--c', THEMES[E[i+1].th].color), head.setAttribute('fill', THEMES[E[i+1].th].color);
+    if (traveling) { head.style.setProperty('--c', THEMES[E[i+1].th].color); head.setAttribute('fill', THEMES[E[i+1].th].color); }
 
     // The pulse sits on the place being read about.
-    const c = THEMES[E[active].th].color;
-    pulse.style.setProperty('--c', c);
+    pulse.style.setProperty('--c', THEMES[E[active].th].color);
     pulse.setAttribute('transform', `translate(${P[active].x.toFixed(1)} ${P[active].y.toFixed(1)})`);
     pulse.style.display = final ? 'none' : '';
     pulse.style.opacity = traveling ? (1 - tp) : 1;
     label.classList.toggle('hide', final || traveling);
     label.style.left = P[active].x + 'px'; label.style.top = P[active].y + 'px';
-    if (active !== lastActive) {
-      label.textContent = `${E[active].y} · ${E[active].t.length > 38 ? E[active].t.slice(0, 36) + '…' : E[active].t}`;
-    }
+    if (active !== lastActive) label.textContent = `${E[active].y} · ${E[active].t.length > 38 ? E[active].t.slice(0, 36) + '…' : E[active].t}`;
     svg.classList.toggle('final', final);
     updateChrome(active, i, tp, final);
   }
 
-  /* ---------- Year badge, rail, cards ---------- */
+  /* ---------- Year badge, rail, panel header ---------- */
   const ybYear = $('#ybYear'), ybEyebrow = $('#ybEyebrow'), ybTheme = $('#ybTheme'), railFill = $('#railFill'), railThumb = $('#railThumb');
   function updateChrome(active, i, tp, final){
     const y = final ? Y1 : (i < N - 1 ? lerp(E[i].y, E[i+1].y, tp) : E[N-1].y);
@@ -222,37 +241,67 @@
     $('#railThumbYear').textContent = final ? Y1 : e.y;
     rail.setAttribute('aria-valuenow', final ? Y1 : e.y);
     rail.setAttribute('aria-valuetext', final ? `${Y1}, the end of the story` : `${e.y}: ${e.t}`);
-    cards.forEach((c, k) => c.classList.toggle('active', !final && k === active));
     marks.forEach((m, k) => m.classList.toggle('past', k <= active));
+    $('#phEyebrow').textContent = final ? 'Across history' : `Moment ${active + 1} of ${N} · ${e.d}`;
+    $('#phTitle').textContent = final ? 'Be part of the change' : e.t;
+  }
+
+  /* ---------- Story panel: glide the strip, fade neighbors ---------- */
+  let lastSlide = -1;
+  function renderPanel(u){
+    $('#strip').style.transform = `translate3d(0,${(-u * slideH).toFixed(1)}px,0)`;
+    const k0 = Math.floor(u);
+    for (let k = Math.max(0, k0 - 2); k <= Math.min(slides.length - 1, k0 + 3); k++) {
+      const d = Math.abs(k - u);
+      slides[k].style.opacity = d >= 1 ? 0 : (1 - smooth(clamp((d - 0.08) / 0.6))).toFixed(3);
+    }
+    const cur = Math.round(u);
+    if (cur !== lastSlide) {
+      slides.forEach((s, k) => { const on = k === cur; s.inert = !on; s.setAttribute('aria-hidden', String(!on)); if (Math.abs(k - cur) > 3) s.style.opacity = 0; });
+      for (let k = cur - 1; k <= cur + 3; k++) loadImages(k);
+      lastSlide = cur;
+    }
   }
 
   /* ---------- Camera ---------- */
   function cameraTarget(){
-    const {w, h} = engine.size();
-    const zCity = engine.maxZoomStory + zoomOffset;
-    if (S.final || S.endT > 0) {
-      const zAll = Math.min(fitZoom(core, w, h, 0.8), 12) + zoomOffset;
-      const a = E[N-1];
-      const t = smooth(S.endT);
-      return {lat:lerp(a.lat, coreCenter.lat, t), lng:lerp(a.lng, coreCenter.lng, t), zoom:lerp(zCity, zAll, t)};
+    const A = viewArea();
+    const w = A.x1 - A.x0, h = A.y1 - A.y0;
+    // Closer at the start, when there are only a few dots, easing back a little as the map fills.
+    const zClose = engine.maxZoomStory + zoomOffset - 1.1 * smooth(clamp(S.i / 70));
+    let t;
+    if (S.endT > 0) {
+      const zAll = Math.min(fitZoom(core, w, h, 0.85), 12) + zoomOffset, a = E[N-1], k = smooth(S.endT);
+      t = {lat:lerp(a.lat, coreCenter.lat, k), lng:lerp(a.lng, coreCenter.lng, k), zoom:lerp(zClose, zAll, k)};
+    } else {
+      const a = E[S.i], b = E[Math.min(S.i + 1, N - 1)], k = S.tp;
+      const zTravel = Math.min(zClose, fitZoom([a, b], w, h, 0.6) + zoomOffset);
+      t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:zClose + (zTravel - zClose) * Math.sin(Math.PI * k)};
     }
-    const A = E[S.i], B = E[Math.min(S.i + 1, N - 1)], t = S.tp;
-    const zTravel = Math.min(zCity, fitZoom([A, B], w, h, 0.6) + zoomOffset);
-    return {lat:lerp(A.lat, B.lat, t), lng:lerp(A.lng, B.lng, t), zoom:zCity + (zTravel - zCity) * Math.sin(Math.PI * t)};
+    // Shift the camera so the place sits in the middle of the uncovered part of the map.
+    const fx = (A.x0 + A.x1) / 2, fy = (A.y0 + A.y1) / 2, sc = Math.pow(2, t.zoom);
+    const wp = world(t.lat, t.lng), c = unworld(wp.x + (A.W / 2 - fx) / sc, wp.y + (A.H / 2 - fy) / sc);
+    return {lat:c.lat, lng:c.lng, zoom:t.zoom};
   }
 
-  let lastT = performance.now();
+  /* ---------- Frame loop ---------- */
+  let u = 0, lastT = performance.now(), lastKey = '';
   function frame(now){
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-    if (engine && centers.length) {
-      S = storyState();
-      const free = S.final && userMoved;           // visitor is exploring on their own
+    const goal = uFor(scrollY);
+    // Glide toward the scroll position instead of jumping with each wheel notch.
+    u = reduced ? goal : lerp(u, goal, 1 - Math.exp(-dt * 5.5));
+    if (Math.abs(goal - u) < 0.0005) u = goal;
+    renderPanel(u);
+    if (engine) {
+      S = mapState(u);
+      const free = S.final && userMoved;
       engine.setInteractive(S.final);
       let moved = false;
       if (!free) {
         const tg = cameraTarget();
-        if (!cam) cam = {...tg};
-        const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
+        if (!cam) { cam = {...tg}; engine.setCamera(cam.lat, cam.lng, cam.zoom); moved = true; }
+        const k = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
         const nc = {lat:lerp(cam.lat, tg.lat, k), lng:lerp(cam.lng, tg.lng, k), zoom:lerp(cam.zoom, tg.zoom, k)};
         if (Math.abs(nc.lat - cam.lat) > 1e-7 || Math.abs(nc.lng - cam.lng) > 1e-7 || Math.abs(nc.zoom - cam.zoom) > 1e-4) {
           cam = nc; engine.setCamera(cam.lat, cam.lng, cam.zoom); moved = true;
@@ -260,8 +309,7 @@
       }
       const key = `${S.i}|${S.tp.toFixed(4)}|${S.final}|${S.endT > 0}`;
       // Google redraws through its overlay (engine.onChange) after the camera moves; render here otherwise.
-      const googleWillDraw = moved && engine.kind === 'google';
-      if ((key !== lastKey || moved) && !googleWillDraw) render();
+      if ((key !== lastKey || moved) && !(moved && engine.kind === 'google')) render();
       lastKey = key;
       if (!S.final) userMoved = false;
     }
@@ -269,15 +317,14 @@
   }
 
   /* ---------- Navigation ---------- */
-  function goTo(idx, smoothScroll){
-    const top = centers[clamp(idx, 0, N - 1)] - innerHeight * anchor;
-    scrollTo({top, behavior: smoothScroll && !reduced ? 'smooth' : 'auto'});
+  function goTo(slide, smoothScroll){
+    scrollTo({top:scrollFor(clamp(slide, 0, N + 1)), behavior: smoothScroll && !reduced ? 'smooth' : 'instant'});
   }
   function railYear(ev){
     const r = rail.querySelector('.rail-track').getBoundingClientRect();
     const y = Math.round(lerp(Y0, Y1, clamp((ev.clientY - r.top) / r.height)));
     let idx = E.findIndex(e => e.y >= y); if (idx < 0) idx = N - 1;
-    goTo(idx, false);
+    goTo(idx + 1, false);
   }
   rail.addEventListener('pointerdown', ev => { rail.setPointerCapture(ev.pointerId); rail.classList.add('drag'); railYear(ev); });
   rail.addEventListener('pointermove', ev => { if (rail.classList.contains('drag')) railYear(ev); });
@@ -285,9 +332,9 @@
   rail.addEventListener('pointercancel', () => rail.classList.remove('drag'));
   rail.addEventListener('keydown', ev => {
     const a = lastActive < 0 ? 0 : lastActive, y = E[a].y;
-    const byYear = d => { const t = y + d; let k = d > 0 ? E.findIndex(e => e.y >= t) : E.map(e => e.y <= t).lastIndexOf(true); return k < 0 ? (d > 0 ? N - 1 : 0) : k; };
+    const byYear = d => { const t = y + d; const k = d > 0 ? E.findIndex(e => e.y >= t) : E.map(e => e.y <= t).lastIndexOf(true); return k < 0 ? (d > 0 ? N - 1 : 0) : k; };
     const map = {ArrowDown:a + 1, ArrowRight:a + 1, ArrowUp:a - 1, ArrowLeft:a - 1, PageDown:byYear(10), PageUp:byYear(-10), Home:0, End:N - 1};
-    if (ev.key in map) { ev.preventDefault(); goTo(map[ev.key], false); }
+    if (ev.key in map) { ev.preventDefault(); goTo(map[ev.key] + 1, false); }
   });
 
   $('#legend').addEventListener('click', ev => {
@@ -298,22 +345,29 @@
     render();
   });
   $('#zIn').addEventListener('click', () => { zoomOffset = Math.min(zoomOffset + 1, 4); nudgeFree(1); });
-  $('#zOut').addEventListener('click', () => { zoomOffset = Math.max(zoomOffset - 1, -4); nudgeFree(-1); });
+  $('#zOut').addEventListener('click', () => { zoomOffset = Math.max(zoomOffset - 1, -5); nudgeFree(-1); });
   function nudgeFree(d){ if (S.final && userMoved) { const c = engine.getCamera(); engine.setCamera(c.lat, c.lng, c.zoom + d); } }
-  $('#exploreBtn').addEventListener('click', () => {
-    userMoved = false; zoomOffset = 0;
-    if (!S.final) scrollTo({top:document.documentElement.scrollHeight, behavior:reduced ? 'auto' : 'smooth'});
-    if (innerWidth < 960) $('#stage').scrollIntoView({behavior:reduced ? 'auto' : 'smooth'});
-  });
+  $('#exploreBtn').addEventListener('click', () => { userMoved = false; zoomOffset = 0; setCollapsed(true); });
+  $('#againBtn').addEventListener('click', () => goTo(0, true));
+  $('#skipEnd').addEventListener('click', () => goTo(N + 1, false));
+  $('#homeLink').addEventListener('click', ev => { ev.preventDefault(); goTo(0, true); });
+
+  // Collapse and expand the story panel. The story keeps playing on the map either way.
+  const toggle = $('#panelToggle');
+  function setCollapsed(on){
+    panel.classList.toggle('collapsed', on);
+    stage.classList.toggle('wide', on);
+    toggle.setAttribute('aria-expanded', String(!on));
+    $('#toggleLabel').textContent = on ? 'Show the story panel' : 'Hide the story panel';
+  }
+  toggle.addEventListener('click', () => setCollapsed(!panel.classList.contains('collapsed')));
 
   addEventListener('resize', () => { measure(); lastKey = ''; });
-  if (document.fonts) document.fonts.ready.then(() => { measure(); lastKey = ''; });
 
   /* ---------- Start ---------- */
   measure();
   requestAnimationFrame(frame);
-  const el = $('#map');
-  window.createMapEngine(el, CFG, {lat:E[0].lat, lng:E[0].lng, zoom:13}).then(eng => {
+  window.createMapEngine($('#map'), CFG, {lat:E[0].lat, lng:E[0].lng, zoom:14}).then(eng => {
     engine = eng;
     buildOverlay();
     engine.onChange(render);

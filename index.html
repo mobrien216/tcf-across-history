@@ -21,84 +21,84 @@
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 
-<a class="skip" href="#end">Skip to the end</a>
-
 <header class="topnav" id="nav">
-  <a href="#top" aria-label="Cleveland Foundation, back to the start"><span class="brand-logo" aria-hidden="true"></span></a>
+  <a href="#" id="homeLink" aria-label="Cleveland Foundation, back to the start"><span class="brand-logo" aria-hidden="true"></span></a>
   <span class="topnav-title caps">Across History</span>
   <div class="topnav-actions">
-    <a class="btn btn-sm btn-secondary topnav-join" href="https://tcfgivingplatform.org/register/contact">Join the community</a>
-    <a class="btn btn-sm btn-primary" href="https://tcfgivingplatform.org/donate/details">Give Now</a>
+    <button class="btn-text" id="skipEnd" type="button">Skip to the end</button>
   </div>
 </header>
 
-<main class="layout" id="top">
-  <!-- The map stays put while the stories scroll past on the right -->
-  <div class="map-col">
-    <div class="map-stage" id="stage">
-      <div class="map" id="map" aria-hidden="true"></div>
+<!-- The page scrolls this tall, empty track; the scroll position drives the map and the story panel. -->
+<div class="track" id="track" aria-hidden="true"></div>
 
-      <div class="yearbadge" aria-hidden="true">
-        <span class="caps" id="ybEyebrow">Moment 1 of 277</span>
-        <span class="yb-year" id="ybYear">1914</span>
-        <span class="yb-theme" id="ybTheme"><i></i><span></span></span>
+<main class="stage" id="stage">
+  <div class="map" id="map" aria-hidden="true"></div>
+
+  <div class="yearbadge" aria-hidden="true">
+    <span class="caps" id="ybEyebrow">Moment 1 of 277</span>
+    <span class="yb-year" id="ybYear">1914</span>
+    <span class="yb-theme" id="ybTheme"><i></i><span></span></span>
+  </div>
+
+  <div class="zoom" role="group" aria-label="Map zoom">
+    <button class="zbtn" id="zIn" type="button" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button class="zbtn" id="zOut" type="button" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+  </div>
+
+  <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1914" aria-valuemax="2014" aria-valuenow="1914" aria-valuetext="1914">
+    <div class="rail-track"><div class="rail-fill" id="railFill"></div><div class="rail-marks" id="railMarks"></div></div>
+    <div class="rail-ticks" id="railTicks" aria-hidden="true"></div>
+    <div class="rail-thumb-wrap"><div class="rail-thumb" id="railThumb" aria-hidden="true"><span id="railThumbYear">1914</span></div></div>
+  </div>
+
+  <div class="legend" id="legend" role="group" aria-label="Show areas of impact"></div>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <div class="loadchip" id="loadchip" role="status"><span class="caps">Loading the map</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+
+  <!-- Story panel: one story at a time glides up as you scroll. Collapsible; the two calls to action always stay. -->
+  <aside class="panel" id="panel" aria-label="The story">
+    <div class="ph">
+      <div class="ph-text">
+        <span class="caps" id="phEyebrow">See across history</span>
+        <span class="ph-title" id="phTitle"></span>
       </div>
-
-      <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1914" aria-valuemax="2014" aria-valuenow="1914" aria-valuetext="1914">
-        <div class="rail-track"><div class="rail-fill" id="railFill"></div><div class="rail-marks" id="railMarks"></div></div>
-        <div class="rail-ticks" id="railTicks" aria-hidden="true"></div>
-        <div class="rail-thumb-wrap"><div class="rail-thumb" id="railThumb" aria-hidden="true"><span id="railThumbYear">1914</span></div></div>
-      </div>
-
-      <div class="legend" id="legend" role="group" aria-label="Show areas of impact"></div>
-
-      <div class="zoom" role="group" aria-label="Map zoom">
-        <button class="zbtn" id="zIn" type="button" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
-        <button class="zbtn" id="zOut" type="button" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
-      </div>
-
-      <div class="tip" id="tip" role="tooltip" hidden></div>
-      <div class="loadchip" id="loadchip" role="status"><span class="caps">Loading the map</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <button class="ph-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panelBody">
+        <span class="sr" id="toggleLabel">Hide the story panel</span><svg class="ic" aria-hidden="true"><use href="#i-collapse"/></svg>
+      </button>
     </div>
-  </div>
-
-  <div class="story-col">
-    <section class="intro" aria-labelledby="introTitle">
-      <span class="caps">See across history</span>
-      <h1 class="t-h1" id="introTitle">A century of change, one place at a time.</h1>
-      <p class="lede">In 1914, Frederick Goff imagined a permanent trust that would let Clevelanders give for needs no one could yet predict. Giving was invented here. Scroll to follow that idea across the city, from the first survey to the neighborhoods, schools, parks and stages it helped change.</p>
-      <ul class="intro-legend" id="introLegend"></ul>
-      <a class="scrollcue" href="#s-1"><span>Scroll to begin</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></a>
-    </section>
-
-    <ol class="stories" id="stories" aria-label="Timeline of the Cleveland Foundation, 1914 to 2014"></ol>
-
-    <section class="end" id="end" aria-labelledby="endTitle">
-      <span class="caps">1914 to today</span>
-      <h2 class="t-h2" id="endTitle">Be part of the change you want to see in Cleveland.</h2>
-      <p class="lede">Every dot on this map is a place where neighbors partnered with the Cleveland Foundation to change their city. Partner with us to see the changes you want in your community.</p>
-      <dl class="stats" id="stats"></dl>
-      <div class="end-actions">
-        <a class="panel" href="https://tcfgivingplatform.org/register/contact">
-          <span class="icon-tile tile-blue"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg></span>
-          <span class="panel-body"><span class="panel-title">Join the community</span><span class="panel-desc">Get stories, events and ways to help, close to home.</span></span>
-          <svg class="ic panel-arrow" aria-hidden="true"><use href="#i-open"/></svg>
-        </a>
-        <a class="panel" href="https://tcfgivingplatform.org/donate/details">
-          <span class="icon-tile tile-orange"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg></span>
-          <span class="panel-body"><span class="panel-title">Give today</span><span class="panel-desc">Add your gift to the causes you want to see change.</span></span>
-          <svg class="ic panel-arrow" aria-hidden="true"><use href="#i-open"/></svg>
-        </a>
+    <div class="pv" id="panelBody">
+      <div class="strip" id="strip">
+        <section class="slide intro" data-s="0" aria-labelledby="introTitle"><div class="slide-in">
+          <span class="caps">See across history</span>
+          <h1 class="t-h1" id="introTitle">A century of change, one place at a time.</h1>
+          <p class="lede">In 1914, Frederick Goff imagined a permanent trust that would let Clevelanders give for needs no one could yet predict. Giving was invented here. Scroll to follow that idea across the city, from the first survey to the neighborhoods, schools, parks and stages it helped change.</p>
+          <ul class="intro-legend" id="introLegend"></ul>
+          <span class="scrollcue"><span>Scroll to begin</span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span>
+        </div></section>
+        <!-- story slides are added here by js/main.js -->
+        <section class="slide end" id="end" aria-labelledby="endTitle"><div class="slide-in">
+          <span class="caps">1914 to today</span>
+          <h2 class="t-h2" id="endTitle">Be part of the change you want to see in Cleveland.</h2>
+          <p class="lede">Every dot on this map is a place where neighbors partnered with the Cleveland Foundation to change their city. Partner with us to see the changes you want in your community.</p>
+          <dl class="stats" id="stats"></dl>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="exploreBtn" type="button">Explore the map</button>
+            <button class="btn-text" id="againBtn" type="button">Watch it again <svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+          </div>
+          <p class="fine">Stories, dates and photos come from the Cleveland Foundation centennial timeline. Map points use the address recorded for each entry; leadership, report and milestone entries sit at the foundation's office of the era, and citywide or countywide work is shown at a representative point.</p>
+        </div></section>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-secondary" id="exploreBtn" type="button">Explore the map</button>
-        <a class="btn-text" href="#top">Watch it again <svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></a>
-      </div>
-      <p class="fine">Stories and dates come from the Cleveland Foundation centennial timeline. Map points use the address recorded for each entry; leadership, report and milestone entries sit at the foundation's office of the era, and citywide or countywide work is shown at a representative point.</p>
-    </section>
-  </div>
+    </div>
+    <div class="pcta">
+      <a class="btn btn-primary" href="https://tcfgivingplatform.org/register/contact"><svg class="ic" aria-hidden="true"><use href="#i-member"/></svg>Join the Community</a>
+      <a class="btn btn-secondary" href="https://tcfgivingplatform.org/donate/details"><svg class="ic" aria-hidden="true"><use href="#i-give"/></svg>Give Now</a>
+    </div>
+  </aside>
 </main>
 
 <script src="js/config.js"></script>
