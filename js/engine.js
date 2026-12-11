@@ -4,6 +4,7 @@
      setCamera(lat,lng,zoom)     move the view (no animation; main.js animates)
      getCamera() -> {lat,lng,zoom}
      setInteractive(on)          let visitors drag the map (end of the story)
+     setImagery(a)               0 = clean light map, 1 = satellite (the wide opening view)
      size() -> {w,h}
      onChange(fn)                called whenever the view moves, for any reason
    Google Maps is used when a key is set in js/config.js or js/config.local.js. Without one (or if Google
@@ -84,6 +85,8 @@
       setCamera(lat,lng,zoom){ map.moveCamera({center:{lat,lng}, zoom: cfg.mapId ? zoom : Math.round(zoom)}); },
       getCamera(){ const c = map.getCenter(); return {lat:c.lat(), lng:c.lng(), zoom:map.getZoom()}; },
       setInteractive(on){ map.setOptions({gestureHandling: on ? 'cooperative' : 'none'}); },
+      // Google can't blend two map types, so it switches to the clean map halfway through the zoom-in.
+      setImagery(a){ const t = a > 0.5 ? 'satellite' : 'roadmap'; if (map.getMapTypeId() !== t) map.setMapTypeId(t); },
       size(){ return {w:el.clientWidth, h:el.clientHeight}; },
       onChange(fn){ listeners.push(fn); },
       onUserMove(fn){ map.addListener('dragstart', fn); },
@@ -104,7 +107,11 @@
     const esri = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/';
     L.tileLayer(esri + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       {maxZoom:16, attribution:'Basemap &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-    L.tileLayer(esri + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom:16, opacity:.8}).addTo(map);
+    // Satellite imagery for the wide opening view; it fades out as the camera zooms in to the first dot.
+    const imagery = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {maxZoom:18, opacity:0, attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'}).addTo(map);
+    const labels = L.tileLayer(esri + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom:16, opacity:.8}).addTo(map);
+    let imageryA = -1;
     el.classList.add('is-leaflet');
     const svg = makeSvg();
     Object.assign(svg.style, {left:0, top:0, zIndex:450});
@@ -120,6 +127,7 @@
       setCamera(lat,lng,zoom){ map.setView([lat,lng], zoom, {animate:false}); },
       getCamera(){ const c = map.getCenter(); return {lat:c.lat, lng:c.lng, zoom:map.getZoom()}; },
       setInteractive(on){ on ? map.dragging.enable() : map.dragging.disable(); },
+      setImagery(a){ a = Math.round(a * 100) / 100; if (a === imageryA) return; imageryA = a; imagery.setOpacity(a); labels.setOpacity(.8 * (1 - a)); },
       size(){ const s = map.getSize(); return {w:s.x, h:s.y}; },
       onChange(fn){ listeners.push(fn); },
       onUserMove(fn){ map.on('dragstart', fn); },

@@ -16,7 +16,7 @@
   const smooth = t => t * t * (3 - 2 * t);
 
   /* Scroll pacing, in screen heights: the intro, each story, and the closing view. */
-  const INTRO = 1, STEP = 1.15, END = 1.1;
+  const INTRO = 1.6, STEP = 1.15, END = 1.1;
 
   /* Areas of impact: the 17 fields of interest grouped under the foundation's Impact Agenda colors. */
   const THEMES = {
@@ -106,7 +106,7 @@
   }
   function mapState(u){
     if (u >= N) { const endT = clamp(u - N); return {i:N - 1, tp:0, endT, final:endT >= 0.98}; }
-    if (u <= 1) return {i:0, tp:0, endT:0, final:false};
+    if (u <= 1) return {i:0, tp:0, endT:0, final:false, intro:u}; // intro: 0 wide over Northeast Ohio, 1 at the first dot
     const i = Math.floor(u - 1), t = u - 1 - i;
     return {i, tp:smooth(clamp((t - 0.15) / 0.6)), endT:0, final:false}; // travel mid-gap, rest while a story is read
   }
@@ -265,6 +265,28 @@
 
   /* ---------- Camera ---------- */
   function cameraTarget(){
+    const near = storyTarget();
+    const it = S.intro == null ? 1 : S.intro;
+    if (it >= 1) return near;
+    // The opening: a wide satellite view of Northeast Ohio that swoops down to the first dot as you scroll.
+    const A = viewArea(), w = A.x1 - A.x0, h = A.y1 - A.y0;
+    const wide = offsetCenter(coreCenter.lat, coreCenter.lng, fitZoom(core, w, h, 0.95) - 0.35 + zoomOffset, A);
+    // Glide the first dot's on-screen position from where it sits in the wide view to its framed spot,
+    // so it stays in sight the whole way down instead of drifting off while the zoom changes.
+    const k = smooth(it), z = lerp(wide.zoom, near.zoom, k);
+    const pw = world(E[0].lat, E[0].lng), cw = world(wide.lat, wide.lng), cn = world(near.lat, near.lng);
+    const sw = Math.pow(2, wide.zoom), sn = Math.pow(2, near.zoom), s = Math.pow(2, z);
+    const ox = lerp((pw.x - cw.x) * sw, (pw.x - cn.x) * sn, k), oy = lerp((pw.y - cw.y) * sw, (pw.y - cn.y) * sn, k);
+    const c = unworld(pw.x - ox / s, pw.y - oy / s);
+    return {lat:c.lat, lng:c.lng, zoom:z};
+  }
+  // Shift the camera so a place sits in the middle of the uncovered part of the map.
+  function offsetCenter(lat, lng, zoom, A){
+    const fx = (A.x0 + A.x1) / 2, fy = (A.y0 + A.y1) / 2, sc = Math.pow(2, zoom);
+    const wp = world(lat, lng), c = unworld(wp.x + (A.W / 2 - fx) / sc, wp.y + (A.H / 2 - fy) / sc);
+    return {lat:c.lat, lng:c.lng, zoom};
+  }
+  function storyTarget(){
     const A = viewArea();
     const w = A.x1 - A.x0, h = A.y1 - A.y0;
     // Closer at the start, when there are only a few dots, easing back a little as the map fills.
@@ -278,10 +300,7 @@
       const zTravel = Math.min(zClose, fitZoom([a, b], w, h, 0.6) + zoomOffset);
       t = {lat:lerp(a.lat, b.lat, k), lng:lerp(a.lng, b.lng, k), zoom:zClose + (zTravel - zClose) * Math.sin(Math.PI * k)};
     }
-    // Shift the camera so the place sits in the middle of the uncovered part of the map.
-    const fx = (A.x0 + A.x1) / 2, fy = (A.y0 + A.y1) / 2, sc = Math.pow(2, t.zoom);
-    const wp = world(t.lat, t.lng), c = unworld(wp.x + (A.W / 2 - fx) / sc, wp.y + (A.H / 2 - fy) / sc);
-    return {lat:c.lat, lng:c.lng, zoom:t.zoom};
+    return offsetCenter(t.lat, t.lng, t.zoom, A);
   }
 
   /* ---------- Frame loop ---------- */
@@ -297,6 +316,8 @@
       S = mapState(u);
       const free = S.final && userMoved;
       engine.setInteractive(S.final);
+      // Satellite while wide; fades to the clean map as the camera nears the first dot.
+      engine.setImagery(1 - smooth(clamp(((S.intro == null ? 1 : S.intro) - 0.35) / 0.5)));
       let moved = false;
       if (!free) {
         const tg = cameraTarget();
@@ -367,7 +388,7 @@
   /* ---------- Start ---------- */
   measure();
   requestAnimationFrame(frame);
-  window.createMapEngine($('#map'), CFG, {lat:E[0].lat, lng:E[0].lng, zoom:14}).then(eng => {
+  window.createMapEngine($('#map'), CFG, {lat:coreCenter.lat, lng:coreCenter.lng, zoom:10}).then(eng => {
     engine = eng;
     buildOverlay();
     engine.onChange(render);

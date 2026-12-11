@@ -40,7 +40,7 @@ To rebuild `js/entries.js` after editing the spreadsheet: export it to `data/she
 
 ## Turning on Google Maps
 
-Without a key, the page runs on Esri's keyless light gray basemap, which is fine for previews. For a public launch, use Google:
+Without a key, the page runs on Esri's keyless light gray basemap and satellite imagery, which is fine for previews. The story opens on a wide satellite view of Northeast Ohio and zooms in to the first dot as you scroll; with Google, the satellite view switches to the styled map partway down. For a public launch, use Google:
 
 1. In the foundation's Google Cloud project, enable the **Maps JavaScript API**.
 2. Create a browser key restricted to the **Maps JavaScript API** and to the site's addresses (`http://localhost:5174/*` for testing, plus the custom domain). A separate key from the Cleveland Comes Together key keeps costs easy to track. Set a daily quota cap with IT.
