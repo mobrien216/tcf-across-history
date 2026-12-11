@@ -1,0 +1,506 @@
+{
+"2697 Woodhill Rd, Cleveland, OH 44104 (The Retreat house)": {
+"q": "2697 Woodhill Rd, Cleveland, OH 44104",
+"lat": 41.4868682,
+"lng": -81.6155314,
+"name": "2697, Woodhill Road, Buckeye-Woodhill, Fairfax, Cleveland, Cuyahoga County, Ohio, 44104, U"
+},
+"700 National City Bank Building (now Guardian Bank Bldg), 617-637 Euclid Ave, Cleveland, OH 44114": {
+"q": "629 Euclid Avenue, Cleveland, Ohio",
+"lat": 41.5002018,
+"lng": -81.6887336,
+"name": "National City Bank Building, 629, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga C"
+},
+"Asia Plaza, 2999 Payne Ave, Cleveland, OH 44114": {
+"q": "2999 Payne Ave, Cleveland, OH 44114",
+"lat": 41.508001,
+"lng": -81.668752,
+"name": "2999, Payne Avenue, Asiatown, Goodrich-Kirtland Park, Cleveland, Cuyahoga County, Ohio, 44"
+},
+"Bulkley Building, 1501 Euclid Ave, Cleveland, OH 44115": {
+"q": "1501 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.501569,
+"lng": -81.6813609,
+"name": "Bulkley Building, 1501, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohi"
+},
+"CWRU-Cleveland Clinic Health Education Campus, 9501 Euclid Ave, Cleveland, OH 44106": {
+"q": "9501 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5036811,
+"lng": -81.6204216,
+"name": "9501, Euclid Avenue, Hough, Fairfax, Cleveland, Cuyahoga County, Ohio, 44106, United State"
+},
+"Case Western Reserve University School of Medicine, 2109 Adelbert Rd, Cleveland, OH 44106": {
+"q": "2109 Adelbert Rd, Cleveland, OH 44106",
+"lat": 41.5042702,
+"lng": -81.6065555,
+"name": "2109, Adelbert Road, Uptown, University Circle, Cleveland, Cuyahoga County, Ohio, 44106, U"
+},
+"Case Western Reserve University, 10900 Euclid Ave, Cleveland, OH 44106": {
+"q": "10900 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5013869,
+"lng": -81.6007022,
+"name": "Case Western Reserve University, 10900, Euclid Avenue, Uptown, University Circle, Clevelan"
+},
+"Case Western Reserve University, 10900 Euclid Ave, Cleveland, OH 44106 (editors' institution)": {
+"q": "10900 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5013869,
+"lng": -81.6007022,
+"name": "Case Western Reserve University, 10900, Euclid Avenue, Uptown, University Circle, Clevelan"
+},
+"City Hospital (now MetroHealth Medical Center), 2500 MetroHealth Dr, Cleveland, OH 44109": {
+"q": "2500 MetroHealth Dr, Cleveland, OH 44109",
+"lat": 41.4604102,
+"lng": -81.697947,
+"name": "MetroHealth Medical Center, 2500, Metrohealth Drive, Brooklyn Centre, Cleveland, Cuyahoga "
+},
+"City Planning Commission, Cleveland City Hall, 601 Lakeside Ave, Cleveland, OH 44114": {
+"q": "601 Lakeside Ave, Cleveland, OH 44114",
+"lat": 41.5051067,
+"lng": -81.6936526,
+"name": "Cleveland City Hall, 601, Lakeside Avenue East, Downtown Cleveland, Cleveland, Cuyahoga Co"
+},
+"Cleveland City Hall, 601 Lakeside Ave, Cleveland, OH 44114": {
+"q": "601 Lakeside Ave, Cleveland, OH 44114",
+"lat": 41.5051067,
+"lng": -81.6936526,
+"name": "Cleveland City Hall, 601, Lakeside Avenue East, Downtown Cleveland, Cleveland, Cuyahoga Co"
+},
+"Cleveland Environmental Center, 3500 Lorain Ave, Cleveland, OH 44113": {
+"q": "3500 Lorain Ave, Cleveland, OH 44113",
+"lat": 41.481418,
+"lng": -81.7108385,
+"name": "3500, Lorain Avenue, Ohio City, Cleveland, Cuyahoga County, Ohio, 44111, United States"
+},
+"Cleveland Hopkins International Airport, 5300 Riverside Dr, Cleveland, OH 44135": {
+"q": "5300 Riverside Dr, Cleveland, OH 44135",
+"lat": 41.4064537,
+"lng": -81.8510152,
+"name": "Cleveland Hopkins International Airport, 5300, Riverside Drive, Riverside, Cleveland, Cuya"
+},
+"Cleveland Housing Network, 2999 Payne Ave, Cleveland, OH 44114 (current)": {
+"q": "2999 Payne Ave, Cleveland, OH 44114",
+"lat": 41.508001,
+"lng": -81.668752,
+"name": "2999, Payne Avenue, Asiatown, Goodrich-Kirtland Park, Cleveland, Cuyahoga County, Ohio, 44"
+},
+"Cleveland Justice Center, 1200 Ontario St, Cleveland, OH 44113": {
+"q": "1200 Ontario Street, Cleveland, Ohio",
+"lat": 41.502806,
+"lng": -81.696588,
+"name": "1200, Ontario Street, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44113, United "
+},
+"Cleveland Metroparks, 4101 Fulton Pkwy, Cleveland, OH 44144 (system HQ)": {
+"q": "4101 Fulton Pkwy, Cleveland, OH 44144",
+"lat": 41.4431809,
+"lng": -81.7177694,
+"name": "4101, Fulton Parkway, Old Brooklyn, Cleveland, Cuyahoga County, Ohio, 44144, United States"
+},
+"Cleveland Metropolitan School District, 1111 Superior Ave E, Cleveland, OH 44114": {
+"q": "1111 Superior Ave E, Cleveland, OH 44114",
+"lat": 41.5035357,
+"lng": -81.6869718,
+"name": "Eaton Center, 1111, Superior Avenue East, Downtown Cleveland, Cleveland, Cuyahoga County, "
+},
+"Cleveland Neighborhood Progress, 11327 Shaker Blvd, Cleveland, OH 44104 (current)": {
+"q": "11327 Shaker Blvd, Cleveland, OH 44104",
+"lat": 41.4852016,
+"lng": -81.6050745,
+"name": "The Intergenerational School, 11327, Shaker Boulevard, Buckeye-Woodhill, Buckeye-Shaker, C"
+},
+"Cleveland Protestant Orphan Asylum (now Beech Brook, 3737 Lander Rd, Pepper Pike, OH 44124; 1919 site not confirmed)": {
+"q": "3737 Lander Rd, Pepper Pike, OH 44124",
+"lat": 41.4593772,
+"lng": -81.463434,
+"name": "3737, Lander Road, Orange, Cuyahoga County, Ohio, 44124, United States"
+},
+"Cleveland Public Library, Main Library, 325 Superior Ave E, Cleveland, OH 44114": {
+"q": "325 Superior Ave E, Cleveland, OH 44114",
+"lat": 41.5011744,
+"lng": -81.6918045,
+"name": "325, Superior Avenue East, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44114, Un"
+},
+"Cleveland State University, 2121 Euclid Ave, Cleveland, OH 44115 (with NEOMED, Rootstown, OH 44272)": {
+"q": "2121 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5036179,
+"lng": -81.6720517,
+"name": "Recreation Center, 2121, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Oh"
+},
+"Cleveland Trust Co. Building, 900 Euclid Ave, Cleveland, OH 44115": {
+"q": "900 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.500985,
+"lng": -81.6865215,
+"name": "Huntington Bank Building, 900, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga Coun"
+},
+"Cuyahoga Community College, Metropolitan Campus, 2900 Community College Ave, Cleveland, OH 44115": {
+"q": "2900 Community College Ave, Cleveland, OH 44115",
+"lat": 41.4929437,
+"lng": -81.6687779,
+"name": "Cuyahoga Community College (Metro Campus), 2900, Community College Avenue, Central, Clevel"
+},
+"Cuyahoga County Courthouse, 1 W. Lakeside Ave, Cleveland, OH 44113": {
+"q": "1 W. Lakeside Ave, Cleveland, OH 44113",
+"lat": 41.50118,
+"lng": -81.7011003,
+"name": "West Lakeside Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44113, United "
+},
+"Evergreen Cooperative Laundry, 540 E. 105th St, Cleveland, OH 44108": {
+"q": "540 E. 105th St, Cleveland, OH 44108",
+"lat": 41.542422,
+"lng": -81.615647,
+"name": "540, East 105th Street, Glenville, Cleveland, Cuyahoga County, Ohio, 44108, United States"
+},
+"Forest City Hospital (former Glenville Hospital site), 701 Parkwood Ave, Cleveland, OH 44108": {
+"q": "701 Parkwood Drive, Cleveland, Ohio",
+"lat": 41.537983,
+"lng": -81.612651,
+"name": "701, Parkwood Drive, Glenville, Cleveland, Cuyahoga County, Ohio, 44108, United States"
+},
+"Free Clinic (now Circle Health Services), 12201 Euclid Ave, Cleveland, OH 44106 (since 1974; began in a house on Cornell Rd)": {
+"q": "12201 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5141738,
+"lng": -81.5993076,
+"name": "Circle Health Services, 12201, Euclid Avenue, Little Italy, Cleveland, Cuyahoga County, Oh"
+},
+"Gateway District: Progressive Field, 2401 Ontario St, and Rocket Arena, 1 Center Ct, Cleveland, OH 44115": {
+"q": "Progressive Field, Cleveland",
+"lat": 41.4958802,
+"lng": -81.685345,
+"name": "Progressive Field, 2401, Ontario Street, Gateway District, Cleveland, Cuyahoga County, Ohi"
+},
+"Great Lakes Science Center (wind turbine), 601 Erieside Ave, Cleveland, OH 44114": {
+"q": "601 Erieside Ave, Cleveland, OH 44114",
+"lat": 41.5075229,
+"lng": -81.6969935,
+"name": "Great Lakes Science Center, 601, Erieside Avenue, Downtown Cleveland, Cleveland, Cuyahoga "
+},
+"Greater Cleveland Food Bank, 15500 S. Waterloo Rd, Cleveland, OH 44110": {
+"q": "15500 S. Waterloo Rd, Cleveland, OH 44110",
+"lat": 41.5667518,
+"lng": -81.5725787,
+"name": "Greater Cleveland Food Bank, 15500, South Waterloo Road, Waterloo Arts District, North Col"
+},
+"Handyside family home, 762 Broadway Ave, Bedford, OH 44146": {
+"q": "762 Broadway Ave, Bedford, OH 44146",
+"lat": 41.389834,
+"lng": -81.533606,
+"name": "762, Broadway Avenue, Bedford, Cuyahoga County, Ohio, 44146, United States"
+},
+"Hanna Building, 1422 Euclid Ave, Suite 1300, Cleveland, OH 44115": {
+"q": "1422 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5007062,
+"lng": -81.6813071,
+"name": "Honorary Consul of Ireland, 1422, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga C"
+},
+"Hanna Theatre, 2067 E. 14th St, Cleveland, OH 44115": {
+"q": "2067 E. 14th St, Cleveland, OH 44115",
+"lat": 41.499998,
+"lng": -81.6809677,
+"name": "2067, East 14th Street, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44115, Unite"
+},
+"Huntington Bank Building, 200 Public Square, Suite 150, Cleveland, OH 44114": {
+"q": "200 Public Square, Cleveland, OH 44114",
+"lat": 41.4999675,
+"lng": -81.691827,
+"name": "200 Public Square, 200, Rockwell Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, O"
+},
+"Institute of Pathology, Case Western Reserve University, 2085 Adelbert Rd, Cleveland, OH 44106": {
+"q": "2085 Adelbert Rd, Cleveland, OH 44106",
+"lat": 41.5046253,
+"lng": -81.6070514,
+"name": "2085, Adelbert Road, Uptown, University Circle, Cleveland, Cuyahoga County, Ohio, 44106, U"
+},
+"Jewish Federation of Cleveland, 25701 Science Park Dr, Beachwood, OH 44122 (current)": {
+"q": "25701 Science Park Dr, Beachwood, OH 44122",
+"lat": 41.4703855,
+"lng": -81.4969291,
+"name": "Science Park Drive, Beachwood, Cuyahoga County, Ohio, 44122, United States"
+},
+"John Hay campus, 2075 Stokes Blvd, Cleveland, OH 44106": {
+"q": "2075 Stokes Blvd, Cleveland, OH 44106",
+"lat": 41.5019784,
+"lng": -81.6118503,
+"name": "2075, Stokes Boulevard, University Circle, Cleveland, Cuyahoga County, Ohio, 44106, United"
+},
+"Judson Park, 1801 Chestnut Hills Dr, Cleveland Heights, OH 44106": {
+"q": "1801 Chestnut Hills Dr, Cleveland Heights, OH 44106",
+"lat": 41.498952,
+"lng": -81.599316,
+"name": "1801, Chestnut Hills Drive, Ambler Heights, Cleveland Heights, Cuyahoga County, Ohio, 4410"
+},
+"JumpStart Inc., 6701 Carnegie Ave, Cleveland, OH 44103 (current)": {
+"q": "6701 Carnegie Ave, Cleveland, OH 44103",
+"lat": 41.5017436,
+"lng": -81.6441089,
+"name": "6701, Carnegie Avenue, Central, Midtown, Cleveland, Cuyahoga County, Ohio, 44103, United S"
+},
+"Legal Aid Society of Cleveland (1960 location not confirmed; today 1223 W. 6th St, Cleveland, OH 44113)": {
+"q": "1223 W. 6th St, Cleveland, OH 44113",
+"lat": 41.5010256,
+"lng": -81.6994766,
+"name": "Legal Aid Society of Cleveland, 1223, West 6th Street, Downtown Cleveland, Cleveland, Cuya"
+},
+"MAGNET (formerly CAMP), 1768 E. 25th St, Cleveland, OH 44114 (current)": {
+"q": "1768 E. 25th St, Cleveland, OH 44114",
+"lat": 41.5053842,
+"lng": -81.6719823,
+"name": "Magnet Innovation Center, 1768, East 25th Street, Downtown Cleveland, Goodrich-Kirtland Pa"
+},
+"MAGNET, 1768 E. 25th St, Cleveland, OH 44114 (current)": {
+"q": "1768 E. 25th St, Cleveland, OH 44114",
+"lat": 41.5053842,
+"lng": -81.6719823,
+"name": "Magnet Innovation Center, 1768, East 25th Street, Downtown Cleveland, Goodrich-Kirtland Pa"
+},
+"MOCA Cleveland, 11400 Euclid Ave, Cleveland, OH 44106 (current; began in a Euclid Ave storefront)": {
+"q": "11400 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5096351,
+"lng": -81.6046244,
+"name": "11400, Euclid Avenue, Uptown, Little Italy, Cleveland, Cuyahoga County, Ohio, 44106, Unite"
+},
+"Mandel School of Applied Social Sciences, CWRU, 11235 Bellflower Rd, Cleveland, OH 44106": {
+"q": "11235 Bellflower Rd, Cleveland, OH 44106",
+"lat": 41.5106902,
+"lng": -81.6070975,
+"name": "Mandel School of Applied Social Science, 11235, Bellflower Road, Uptown, University Circle"
+},
+"Mentor Marsh State Nature Preserve, 5185 Corduroy Rd, Mentor, OH 44060": {
+"q": "5185 Corduroy Rd, Mentor, OH 44060",
+"lat": 41.7294451,
+"lng": -81.3060126,
+"name": "5185, Corduroy Road, Mentor, Lake County, Ohio, 44060, United States"
+},
+"NewBridge Cleveland, 3634 Euclid Ave, Cleveland, OH 44115": {
+"q": "3634 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5029863,
+"lng": -81.662065,
+"name": "3634, Euclid Avenue, Central, Midtown, Cleveland, Cuyahoga County, Ohio, 44115, United Sta"
+},
+"Ohio Theatre, 1511 Euclid Ave, Cleveland, OH 44115 (1986); Tower City Cinemas, 230 W. Huron Rd (from 1991)": {
+"q": "1511 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5015866,
+"lng": -81.6811718,
+"name": "Ohio Theatre, 1511, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 4"
+},
+"Ohio Theatre, Playhouse Square, 1511 Euclid Ave, Cleveland, OH 44115": {
+"q": "1511 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5015866,
+"lng": -81.6811718,
+"name": "Ohio Theatre, 1511, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 4"
+},
+"Oliver Hazard Perry School, 18400 Schenely Ave, Cleveland, OH 44119": {
+"q": "18400 Schenely Ave, Cleveland, OH 44119",
+"lat": 41.5871482,
+"lng": -81.5519071,
+"name": "Oliver Hazard Perry Elementary School, 18400, Schenely Avenue, East Shore Park, North Coll"
+},
+"Pilgrim Congregational Church (first lit), 2592 W. 14th St, Cleveland, OH 44113": {
+"q": "2592 W. 14th St, Cleveland, OH 44113",
+"lat": 41.476972,
+"lng": -81.6919117,
+"name": "Pilgrim Congregational United Church of Christ, 2592, West 14th Street, Lincoln Heights, T"
+},
+"Playhouse Square, 1501 Euclid Ave, Cleveland, OH 44115": {
+"q": "1501 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.501569,
+"lng": -81.6813609,
+"name": "Bulkley Building, 1501, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohi"
+},
+"Public Hall, 500 Lakeside Ave E, Cleveland, OH 44114": {
+"q": "500 Lakeside Ave E, Cleveland, OH 44114",
+"lat": 41.5035164,
+"lng": -81.6928913,
+"name": "Cleveland Public Auditorium, 500, Lakeside Avenue East, Downtown Cleveland, Cleveland, Cuy"
+},
+"Rivergate Park, 1785 Merwin Ave, Cleveland, OH 44113": {
+"q": "1785 Merwin Ave, Cleveland, OH 44113",
+"lat": 41.4893724,
+"lng": -81.702483,
+"name": "Merwin's Wharf, 1785, Merwin Avenue, Downtown Cleveland, Ohio City, Cleveland, Cuyahoga Co"
+},
+"Severance Hall (Severance Music Center), 11001 Euclid Ave, Cleveland, OH 44106": {
+"q": "11001 Euclid Ave, Cleveland, OH 44106",
+"lat": 41.5063871,
+"lng": -81.6093686,
+"name": "Severance Music Center, 11001, Euclid Avenue, Uptown, University Circle, Cleveland, Cuyaho"
+},
+"Shaker Square, 13209 Shaker Square, Cleveland, OH 44120": {
+"q": "13209 Shaker Square, Cleveland, OH 44120",
+"lat": 41.484599,
+"lng": -81.5899238,
+"name": "Cleveland Rape Crisis Center, 13209, Shaker Square, Buckeye-Shaker, Cleveland, Cuyahoga Co"
+},
+"Sheraton-Cleveland Hotel (now Renaissance Cleveland Hotel), 24 Public Square, Cleveland, OH 44113": {
+"q": "Renaissance Cleveland Hotel",
+"lat": null,
+"lng": null,
+"name": null
+},
+"Terminal Tower / Tower City, 50 Public Square, Cleveland, OH 44113": {
+"q": "50 Public Square, Cleveland, OH 44113",
+"lat": 41.4982766,
+"lng": -81.6938117,
+"name": "Terminal Tower, 50, Rockwell Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio,"
+},
+"The Arcade (Old Arcade), 401 Euclid Ave, Cleveland, OH 44114": {
+"q": "401 Euclid Ave, Cleveland, OH 44114",
+"lat": 41.500332,
+"lng": -81.6903643,
+"name": "Mamilla, 401, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44114, "
+},
+"The Centers for Families and Children, 4500 Euclid Ave, Cleveland, OH 44103": {
+"q": "4500 Euclid Avenue, Cleveland, Ohio",
+"lat": 41.5039583,
+"lng": -81.6559513,
+"name": "4500, Euclid Avenue, Central, Goodrich-Kirtland Park, Cleveland, Cuyahoga County, Ohio, 44"
+},
+"University Circle Inc., 10831 Magnolia Dr, Cleveland, OH 44106": {
+"q": "10831 Magnolia Dr, Cleveland, OH 44106",
+"lat": 41.5147826,
+"lng": -81.6107513,
+"name": "University Circle Inc., 10831, Magnolia Drive, Magnolia-Wade Park Historic District, Littl"
+},
+"WVIZ (now Ideastream Public Media), Idea Center, 1375 Euclid Ave, Cleveland, OH 44115 (current)": {
+"q": "1375 Euclid Ave, Cleveland, OH 44115",
+"lat": 41.5015819,
+"lng": -81.6819155,
+"name": "Idea Center, 1375, Euclid Avenue, Downtown Cleveland, Cleveland, Cuyahoga County, Ohio, 44"
+},
+"Warner & Swasey Observatory (Case), 1975 Taylor Rd, East Cleveland, OH 44112": {
+"q": "1975 Taylor Rd, East Cleveland, OH 44112",
+"lat": 41.5359539,
+"lng": -81.568713,
+"name": "1975, North Taylor Road, Brunswick Park, East Cleveland, Cuyahoga County, Ohio, 44112, Uni"
+},
+"Weatherhead School of Management, 11119 Bellflower Rd, Cleveland, OH 44106": {
+"q": "11119 Bellflower Rd, Cleveland, OH 44106",
+"lat": 41.5099683,
+"lng": -81.6079794,
+"name": "Peter B. Lewis Building, 11119, Bellflower Road, Uptown, University Circle, Cleveland, Cuy"
+},
+"West Side Community House, 3000 Bridge Ave, Cleveland, OH 44113": {
+"q": "3000 Bridge Ave, Cleveland, OH 44113",
+"lat": 41.4841884,
+"lng": -81.7089063,
+"name": "Phoenix Coffee, 3000, Bridge Avenue, Ohio City, Cleveland, Cuyahoga County, Ohio, 44113, U"
+},
+"Cedar Apartments, Cedar Ave near E. 30th St, Cleveland, OH 44115 (also Outhwaite Homes and Lakeview Terrace)": {
+"q": "3000 Cedar Avenue, Cleveland, Ohio",
+"lat": 41.499356,
+"lng": -81.666626,
+"name": "3000, Cedar Avenue, Central, Midtown, Cleveland, Cuyahoga County, Ohio, 44115, United Stat"
+},
+"Cedar-Central Apartments (CMHA), Cedar Ave near E. 30th St, Cleveland, OH 44115": {
+"q": "3000 Cedar Avenue, Cleveland, Ohio",
+"lat": 41.499356,
+"lng": -81.666626,
+"name": "3000, Cedar Avenue, Central, Midtown, Cleveland, Cuyahoga County, Ohio, 44115, United Stat"
+},
+"Citywide; e.g., King-Kennedy Estates, Central neighborhood, Cleveland, OH 44104": {
+"q": "Central, Cleveland, Ohio",
+"lat": 41.4940244,
+"lng": -81.6553155,
+"name": "Central, Cleveland, Cuyahoga County, Ohio, United States"
+},
+"Cuyahoga Valley National Park farmsteads, Peninsula area, OH 44264": {
+"q": "Peninsula, Summit County, Ohio",
+"lat": 41.241167,
+"lng": -81.552618,
+"name": "Peninsula, Boston Township, Summit County, Ohio, 44264, United States"
+},
+"Edgewater, Gordon and Euclid Beach (Wildwood) parks, Cleveland lakefront": {
+"q": "Gordon Park, Cleveland, Ohio",
+"lat": 41.5363088,
+"lng": -81.6361183,
+"name": "Gordon Park, Cleveland, Cuyahoga County, Ohio, 44103, United States"
+},
+"Erieview urban renewal area, around E. 9th St and Lakeside Ave, Cleveland, OH 44114": {
+"q": "Erieview Tower, Cleveland",
+"lat": 41.5052855,
+"lng": -81.6886144,
+"name": "Tower at Erieview, 1301, East 9th Street, Downtown Cleveland, Cleveland, Cuyahoga County, "
+},
+"Findlay, Hancock County, OH 45840": {
+"q": "Findlay, Ohio",
+"lat": 41.0413873,
+"lng": -83.6503982,
+"name": "Findlay, Hancock County, Ohio, United States"
+},
+"Glenville neighborhood, Cleveland, OH 44108 (clinic street address not confirmed)": {
+"q": "Glenville, Cleveland, Ohio",
+"lat": 41.5319612,
+"lng": -81.615569,
+"name": "Glenville, Cleveland, Cuyahoga County, Ohio, 44108, United States"
+},
+"Gordon Square, Detroit Ave and W. 65th St (Capitol Theatre, 1390 W. 65th St), Cleveland, OH 44102": {
+"q": "1390 W 65th St, Cleveland, OH",
+"lat": 41.4843154,
+"lng": -81.730446,
+"name": "Capitol Theater, 1390, West 65th Street, Gordon Square, Detroit-Shoreway, Detroit - Shorew"
+},
+"Hough neighborhood, Cleveland, OH 44103": {
+"q": "Hough, Cleveland, Ohio",
+"lat": 41.5119956,
+"lng": -81.6365169,
+"name": "Hough, Cleveland, Cuyahoga County, Ohio, 44103, United States"
+},
+"Lakeview Terrace (CMHA), W. 25th St at Detroit Ave, Cleveland, OH 44113": {
+"q": "Lakeview Terrace, Cleveland, Ohio",
+"lat": 41.4930921,
+"lng": -81.7104437,
+"name": "Lakeview Terrace, Ohio City, Cleveland, Cuyahoga County, Ohio, United States"
+},
+"Lexington Village, Lexington Ave and E. 79th St, Cleveland, OH 44103": {
+"q": "7900 Lexington Avenue, Cleveland, Ohio",
+"lat": 41.5109911,
+"lng": -81.6481642,
+"name": "Lexington Avenue, Hough, Midtown, Cleveland, Cuyahoga County, Ohio, 44103, United States"
+},
+"Ludlow and Moreland neighborhoods, Cleveland/Shaker Heights border, OH 44120": {
+"q": "Ludlow, Shaker Heights, Ohio",
+"lat": 41.4771973,
+"lng": -81.5845263,
+"name": "Ludlow Road, Buckeye-Shaker, Shaker Heights, Cuyahoga County, Ohio, 44120, United States"
+},
+"MidTown Commerce Park, E. 65th St between Euclid and Carnegie Aves, Cleveland, OH 44103": {
+"q": "6500 Euclid Avenue, Cleveland, Ohio",
+"lat": 41.50426,
+"lng": -81.645744,
+"name": "6500, Euclid Avenue, Central, Midtown, Cleveland, Cuyahoga County, Ohio, 44103, United Sta"
+},
+"North Coast Harbor, E. 9th St and Erieside Ave, Cleveland, OH 44114": {
+"q": "North Coast Harbor, Cleveland, Ohio",
+"lat": 41.5102801,
+"lng": -81.6971852,
+"name": "Voinovich Park, Cleveland, Cuyahoga County, Ohio, United States"
+},
+"Rockefeller Park and Cleveland Cultural Gardens, along Martin Luther King Jr. Dr, Cleveland, OH 44108": {
+"q": "Rockefeller Park, Cleveland, Ohio",
+"lat": 41.524854,
+"lng": -81.6248224,
+"name": "Rockefeller Park, Cleveland, Cuyahoga County, Ohio, United States"
+},
+"University Circle; Uptown at Euclid Ave and Mayfield Rd, Cleveland, OH 44106": {
+"q": "11440 Euclid Avenue, Cleveland, Ohio",
+"lat": 41.5090973,
+"lng": -81.6048114,
+"name": "11440, Euclid Avenue, Uptown, Little Italy, Cleveland, Cuyahoga County, Ohio, 44106, Unite"
+},
+"University Hospitals (11100 Euclid Ave) and Cleveland Clinic (9500 Euclid Ave), Cleveland, OH 44106": {
+"q": "11100 Euclid Ave, Cleveland, OH",
+"lat": 41.5054521,
+"lng": -81.6075474,
+"name": "11100, Euclid Avenue, Uptown, University Circle, Cleveland, Cuyahoga County, Ohio, 44106, "
+},
+"Lake and Geauga counties, OH": {
+"q": "Chardon, Ohio",
+"lat": 41.5824944,
+"lng": -81.2034066,
+"name": "Chardon, Geauga County, Ohio, 44024, United States"
+},
+"Ohio & Erie Canalway, Lake Erie to New Philadelphia, OH (corridor)": {
+"q": "Canal Visitor Center, Valley View, Ohio",
+"lat": 41.3726211,
+"lng": -81.6130168,
+"name": "Canal Visitor Center, Ohio & Erie Canal Towpath Trail, Valley View, Cuyahoga County, Ohio,"
+}
+}

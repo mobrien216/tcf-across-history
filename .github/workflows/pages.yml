@@ -1,0 +1,59 @@
+# Publishes the site to GitHub Pages whenever main changes (or when run by hand from the Actions tab).
+# The Google Maps Platform key comes from the repository secret GOOGLE_MAPS_KEY and is written into
+# js/config.local.js only in the published copy, so it never enters the repository's history.
+# Without the secret, the site publishes on the keyless fallback basemap.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gather the site files
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r css js assets _site/
+          if [ -d fonts ]; then cp -r fonts _site/; fi
+          rm -f _site/js/config.local.example.js
+
+      - name: Add the Google key to the published copy
+        env:
+          GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+        run: |
+          if [ -n "$GOOGLE_MAPS_KEY" ]; then
+            printf "window.TCF_MAP_CONFIG.googleMapsKey = '%s';\n" "$GOOGLE_MAPS_KEY" > _site/js/config.local.js
+            echo "Google key added."
+          else
+            echo "::warning::GOOGLE_MAPS_KEY secret is not set. Publishing on the fallback basemap."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

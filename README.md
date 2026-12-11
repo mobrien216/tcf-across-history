@@ -1,0 +1,62 @@
+# Across History
+
+A scroll-driven map of the Cleveland Foundation's work, 1914 to 2014. It opens on one pulsing dot (1914). As visitors scroll the stories on the right, a dotted path travels from each place to the next and a new dot pops onto the map. Recent paths are strongest and older ones fade. At the end, all 277 moments are on the map, each dot clickable, with calls to join the community or give.
+
+Built as its own landing page, ready to sit behind a custom domain or become the "See Across History" feature on the Giving Platform. Styling follows Component Library 3.2 (tokens, type, buttons, chips, panels).
+
+## What's in it
+
+| Piece | Where |
+|---|---|
+| Page and copy | `index.html` |
+| Styles | `css/site.css` |
+| Story, scroll and animation logic | `js/main.js` |
+| Map engines (Google Maps, keyless fallback) | `js/engine.js` |
+| The 277 entries with coordinates | `js/entries.js` (generated) |
+| Source spreadsheet and geocodes | `data/` |
+
+## Colors: areas of impact
+
+The spreadsheet tags each entry with one of 17 fields of interest. The map groups them under the Impact Agenda pillar colors:
+
+| Color | Area | Fields of interest |
+|---|---|---|
+| Blue | Grow Our Region | Arts & Culture, Environment, Science, Agriculture, International Relations, Public Affairs, Information & Communications |
+| Pink | Vibrant Neighborhoods | Community & Economic Development, Public Safety, Sports & Recreation |
+| Orange | Connect People to Prosperity | Education, Social Sciences, International Human Rights (civil rights and equity) |
+| Red | Well-being | Health, Human Services, Religion |
+| Mid-green | Philanthropy and the Foundation | Philanthropy (gifts, leaders, annual reports, milestones) |
+
+Change the grouping in `THEME` in `tools/build.py` and the names, colors and call-to-action lines in `THEMES` in `js/main.js`.
+
+## Where the dots go
+
+- Street addresses were geocoded with OpenStreetMap (Nominatim). Results are saved in `data/geocodes.json`.
+- Entries marked "citywide", "countywide", "Northeast Ohio" or "location not confirmed" sit at a representative point and show an **Approximate** tag on their card.
+- Leadership, report and milestone entries sit at the foundation's office of the era, as in the spreadsheet. Entries that share an address bloom outward in a small sunflower pattern so each dot stays visible.
+
+To rebuild `js/entries.js` after editing the spreadsheet: export it to `data/sheet.json` with `python tools/xl.py "data/TCF Centennial Timeline Entries.xlsx" data/sheet.json`, then run `python tools/build.py js/entries.js` from the repository folder. New addresses need a line in `data/geocodes.json`.
+
+## Turning on Google Maps
+
+Without a key, the page runs on Esri's keyless light gray basemap, which is fine for previews. For a public launch, use Google:
+
+1. In the foundation's Google Cloud project, enable the **Maps JavaScript API**.
+2. Create a browser key restricted to the **Maps JavaScript API** and to the site's addresses (`http://localhost:5174/*` for testing, plus the custom domain). A separate key from the Cleveland Comes Together key keeps costs easy to track. Set a daily quota cap with IT.
+3. For local testing, copy `js/config.local.example.js` to `js/config.local.js` and paste the key. That file is git-ignored.
+4. For the published site, add the key as the repository secret `GOOGLE_MAPS_KEY`. The publish workflow writes it into the published copy only.
+5. Optional: create a map style in Google Cloud Console and put its Map ID in `js/config.js` (`mapId`) for a vector map with smooth zooming.
+
+Check Google's current Maps JavaScript API pricing and terms with whoever owns vendor terms. Each page view is one map load.
+
+## Run it locally
+
+```powershell
+node serve.mjs
+```
+
+Then open http://localhost:5174. There is no build step. Leaflet (fallback only) loads from unpkg at a pinned version.
+
+## Publish on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the site whenever `main` changes. In the repository's Settings > Pages, set the source to **GitHub Actions**, then add the custom domain there and at the DNS provider. The page carries a `noindex` tag until Communications approves a public launch.
