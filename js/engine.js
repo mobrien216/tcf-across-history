@@ -1,14 +1,14 @@
-/* Map engines. Both expose the same small surface so main.js never cares which one is running:
-     svg            the <svg> to draw dots and paths into
+/* Flat (2D) map engines, used when the 3D flight is off (reduced motion, no WebGL, or ?2d).
+   Both expose the same small surface as js/engine3d.js, so main.js never cares which one is running:
+     svg                         the <svg> to draw dots and paths into
      project(lat,lng) -> {x,y}   pixel position inside that svg
      setCamera(lat,lng,zoom)     move the view (no animation; main.js animates)
      getCamera() -> {lat,lng,zoom}
      setInteractive(on)          let visitors drag the map (end of the story)
      setImagery(a)               0 = clean light map, 1 = satellite (the wide opening view)
-     size() -> {w,h}
      onChange(fn)                called whenever the view moves, for any reason
    Google Maps is used when a key is set in js/config.js or js/config.local.js. Without one (or if Google
-   rejects the key), the page falls back to Leaflet with a free OpenStreetMap / CARTO light basemap. */
+   rejects the key), the page falls back to Leaflet with Esri's keyless light gray basemap. */
 (function(){
   const SVGNS = 'http://www.w3.org/2000/svg';
   const makeSvg = () => { const s = document.createElementNS(SVGNS,'svg'); s.setAttribute('class','ov'); return s; };
@@ -87,10 +87,8 @@
       setInteractive(on){ map.setOptions({gestureHandling: on ? 'cooperative' : 'none'}); },
       // Google can't blend two map types, so it switches to the clean map halfway through the zoom-in.
       setImagery(a){ const t = a > 0.5 ? 'satellite' : 'roadmap'; if (map.getMapTypeId() !== t) map.setMapTypeId(t); },
-      size(){ return {w:el.clientWidth, h:el.clientHeight}; },
       onChange(fn){ listeners.push(fn); },
-      onUserMove(fn){ map.addListener('dragstart', fn); },
-      fractionalZoom: !!cfg.mapId
+      onUserMove(fn){ map.addListener('dragstart', fn); }
     };
   }
 
@@ -128,10 +126,8 @@
       getCamera(){ const c = map.getCenter(); return {lat:c.lat, lng:c.lng, zoom:map.getZoom()}; },
       setInteractive(on){ on ? map.dragging.enable() : map.dragging.disable(); },
       setImagery(a){ a = Math.round(a * 100) / 100; if (a === imageryA) return; imageryA = a; imagery.setOpacity(a); labels.setOpacity(.8 * (1 - a)); },
-      size(){ const s = map.getSize(); return {w:s.x, h:s.y}; },
       onChange(fn){ listeners.push(fn); },
-      onUserMove(fn){ map.on('dragstart', fn); },
-      fractionalZoom: true
+      onUserMove(fn){ map.on('dragstart', fn); }
     };
   }
 

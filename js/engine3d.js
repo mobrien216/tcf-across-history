@@ -4,10 +4,12 @@
    2. Google Photorealistic 3D Tiles, when a key is set: real buildings, trees and streets, streamed live.
       Google's terms don't allow saving these tiles; they stream in the browser with Google's credits on screen.
    It exposes the same surface as the 2D engines in js/engine.js, plus:
-     beams: true                     markers stand on thin beams above each place
-     ground(lat,lng) -> {x,y}|null   screen position of the place on the ground
-     arc(a, b, t) -> [{x,y}...]      screen points along a dotted flight arc through the sky, first t of it
-   setCamera(lat, lng, zoom, {heading, focus}) uses "zoom" like a web map: each step halves the distance.
+     beams: true                       markers stand on thin beams above each place
+     photoreal                         true when Google's 3D buildings are streaming
+     ground(lat,lng) -> {x,y}|null     screen position of the place on the ground
+     arc(a, b, t, n) -> [{x,y}|null]   n screen points along the dotted flight arc through the sky, first t of it
+     watch(places)                     places whose rooftop heights to keep refining
+   setCamera(lat, lng, zoom, {heading, tilt, focus}) uses "zoom" like a web map: each step halves the distance.
    Local frame: meters, origin at Lake Erie level under Public Square; +x east, +y up, -z north. */
 import * as THREE from 'three';
 import { TilesRenderer, WGS84_ELLIPSOID } from '3d-tiles-renderer';
@@ -18,12 +20,13 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export async function create3D(el, cfg, start){
+  // Phones get fewer pixels, a smaller tile cache and coarser tiles, so memory stays low and photos keep loading.
+  const mobile = matchMedia('(max-width: 959px), (pointer: coarse)').matches;
   const cv = document.createElement('canvas'); cv.className = 'gl'; el.appendChild(cv);
-  const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, logarithmicDepthBuffer:true, powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:!mobile, logarithmicDepthBuffer:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xDCE8E4);
-  scene.fog = null;
   const camera = new THREE.PerspectiveCamera(40, 1, 10, 4e6);
 
   const ORIGIN = {lat:41.4993, lng:-81.6937}, ORIGIN_H = 140; // ellipsoid height of Lake Erie at Cleveland
@@ -40,7 +43,7 @@ export async function create3D(el, cfg, start){
     overlay:new XYZTilesOverlay({url:'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}', levels:18})
   }));
   base.registerPlugin(new TilesFadePlugin({fadeDuration:400}));
-  base.errorTarget = 1.5;
+  base.errorTarget = mobile ? 3 : 1.5;
   applyFrame(base.group, -34 - (cfg.googleMapsKey ? 6 : 0)); // terrain is above sea level; tiles use the ellipsoid
   scene.add(base.group);
 
@@ -50,7 +53,7 @@ export async function create3D(el, cfg, start){
     google = new TilesRenderer();
     google.registerPlugin(new GoogleCloudAuthPlugin({apiToken:cfg.googleMapsKey, autoRefreshToken:true}));
     google.registerPlugin(new TilesFadePlugin({fadeDuration:400}));
-    google.errorTarget = 10;
+    google.errorTarget = mobile ? 20 : 10;
     google.addEventListener('load-error', e => console.warn('Google 3D tiles failed to load', e));
     applyFrame(google.group, 0);
     scene.add(google.group);
@@ -66,7 +69,7 @@ export async function create3D(el, cfg, start){
     const lake = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x3F6E7C, side:THREE.DoubleSide})); lake.frustumCulled = false; scene.add(lake);
   }
   const layers = [base, google].filter(Boolean);
-  layers.forEach(l => { l.setCamera(camera); l.lruCache.maxSize = 7000; });
+  layers.forEach(l => { l.setCamera(camera); l.lruCache.maxSize = mobile ? 2500 : 7000; });
 
   // Overlay svg above the canvas (dots, beams, dotted arcs)
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -155,13 +158,13 @@ export async function create3D(el, cfg, start){
   await new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; base.addEventListener('tiles-load-end', go); setTimeout(go, 4000); });
 
   return {
-    kind:'3d', svg, beams:true, photoreal:!!google, maxZoomStory:16.9, handlesFocus:true, fractionalZoom:true,
+    kind:'3d', svg, beams:true, photoreal:!!google,
     project(lat, lng){ return toScreen(top(lat, lng, tmp)); },
     ground(lat, lng){ return toScreen(toLocal(lat, lng, heightAt(lat, lng), tmp)); },
-    arc(a, b, t){
+    arc(a, b, t, steps = 28){
       const A = top(a.lat, a.lng), B = top(b.lat, b.lng), d = A.distanceTo(B);
       const M = A.clone().lerp(B, .5); M.y += Math.min(d * .3, 6000) + beamH() * .5;
-      const n = Math.max(2, Math.ceil(28 * t)), pts = [];
+      const n = Math.max(2, Math.ceil(steps * t)), pts = [];
       for (let k = 0; k <= n; k++) {
         const s = t * k / n, u = 1 - s;
         tmp.set(u * u * A.x + 2 * u * s * M.x + s * s * B.x, u * u * A.y + 2 * u * s * M.y + s * s * B.y, u * u * A.z + 2 * u * s * M.z + s * s * B.z);
@@ -181,7 +184,6 @@ export async function create3D(el, cfg, start){
     setImagery(){},
     // Places worth refining heights for: main.js passes the ones near the camera.
     watch(list){ queue.length = 0; list.forEach(p => queue.push([p.lat, p.lng])); },
-    size(){ return {w:W, h:H}; },
     onChange(fn){ listeners.push(fn); },
     onUserMove(fn){ userMove.push(fn); }
   };

@@ -45,8 +45,8 @@
     const [f, w, h] = e.im[0];
     const portrait = h > w * 1.05 || w < 220;
     const thumbs = e.im.length > 1 ? `<div class="thumbs">${e.im.map(([g], k) =>
-      `<button type="button" aria-pressed="${k === 0}" aria-label="Show photo ${k + 1} of ${e.im.length}" data-f="${esc(g)}"><img data-src="${imgSrc(g)}" alt=""></button>`).join('')}</div>` : '';
-    return `<figure class="ph-img${portrait ? ' portrait' : ''}"><img class="main" data-src="${imgSrc(f)}" alt="Photo from the centennial timeline: ${esc(e.t)}" width="${w}" height="${h}">${thumbs}</figure>`;
+      `<button type="button" aria-pressed="${k === 0}" aria-label="Show photo ${k + 1} of ${e.im.length}" data-f="${esc(g)}"><img data-src="${imgSrc(g)}" alt="" decoding="async"></button>`).join('')}</div>` : '';
+    return `<figure class="ph-img${portrait ? ' portrait' : ''}"><img class="main" data-src="${imgSrc(f)}" alt="Photo from the centennial timeline: ${esc(e.t)}" width="${w}" height="${h}" decoding="async">${thumbs}</figure>`;
   }
   // 2015+ entries say what part the foundation played, so the map never claims more than it did.
   const ROLE = r => /^Led/.test(r) ? 'Led by the foundation' : /^Co-led/.test(r) ? 'Co-led with partners' : /^Funder/.test(r) ? 'Foundation as funder' : /^Partner/.test(r) ? 'Foundation as partner' : r;
@@ -66,17 +66,30 @@
   $('#end').insertAdjacentHTML('beforebegin', slidesHtml);
   $('#end').dataset.s = N + 1;
   const slides = [...document.querySelectorAll('.slide')]; // 0 intro, 1..N stories, N+1 end
+  /* Photos load a few stories ahead of the reader. Each one fades in once it has arrived (no half-drawn
+     images), the one on screen is fetched first, and a photo that fails on a patchy phone connection is
+     tried again a couple of times instead of staying blank. */
   const loaded = new Array(slides.length).fill(false);
-  function loadImages(k){
+  function fetchImg(img, src, tries = 0){
+    img.onload = () => img.classList.add('in');
+    img.onerror = () => { if (tries < 2) setTimeout(() => fetchImg(img, src + (src.includes('?') ? '' : '?r=' + (tries + 1)), tries + 1), 1200 * (tries + 1)); };
+    img.src = src;
+    if (img.complete && img.naturalWidth) img.classList.add('in');
+  }
+  function loadImages(k, now){
     if (k < 0 || k >= slides.length || loaded[k]) return;
     loaded[k] = true;
-    slides[k].querySelectorAll('img[data-src]').forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+    slides[k].querySelectorAll('img[data-src]').forEach(img => {
+      if (now && img.classList.contains('main')) img.fetchPriority = 'high';
+      fetchImg(img, img.dataset.src); img.removeAttribute('data-src');
+    });
   }
   $('#strip').addEventListener('click', ev => {
     const b = ev.target.closest('.thumbs button'); if (!b) return;
-    const fig = b.closest('.ph-img');
-    fig.querySelector('.main').src = imgSrc(b.dataset.f);
+    const fig = b.closest('.ph-img'), main = fig.querySelector('.main'), src = imgSrc(b.dataset.f);
     fig.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    // Swap only once the new photo is ready, so the frame never flashes empty.
+    const next = new Image(); next.onload = () => { main.src = src; }; next.src = src;
   });
 
   $('#legend').innerHTML = '<span class="caps">Key · tap to show or hide</span>' + ORDER.map(k => `<button class="chip" type="button" aria-pressed="true" data-k="${k}" style="--c:${THEMES[k].color}"><i></i>${THEMES[k].name}</button>`).join('');
@@ -94,7 +107,10 @@
 
   /* ---------- Scroll to story position ---------- */
   // u: 0 intro, 1..N stories (u = k + 1 is entry k), N + 1 the closing view. Fractions are in between.
-  let vh = innerHeight, slideH = 600;
+  // vh is the scroll pacing unit. On phones the window grows and shrinks as the address bar slides away;
+  // keeping vh fixed until the width changes (or the height changes a lot, like rotating) stops the story
+  // from jumping ahead or back when that happens.
+  let vh = innerHeight, vw = innerWidth, slideH = 600;
   const scrollFor = u => vh * (u <= 1 ? u * INTRO : u <= N ? INTRO + (u - 1) * STEP : INTRO + (N - 1) * STEP + (u - N) * END);
   function uFor(s){
     const a = s / vh;
@@ -104,7 +120,7 @@
     return clamp(N + (a - INTRO - (N - 1) * STEP) / END, N, N + 1);
   }
   function measure(){
-    vh = innerHeight;
+    if (innerWidth !== vw || Math.abs(innerHeight - vh) > 0.25 * vh) { vh = innerHeight; vw = innerWidth; }
     $('#track').style.height = (scrollFor(N + 1) + vh) + 'px';
     if (!panel.classList.contains('collapsed')) slideH = $('#panelBody').clientHeight || slideH;
     slides.forEach((s, k) => { s.style.top = (k * slideH) + 'px'; s.style.height = slideH + 'px'; });
@@ -133,7 +149,8 @@
   const stage = $('#stage'), panel = $('#panel');
   function viewArea(){
     const W = stage.clientWidth, H = stage.clientHeight, pr = panel.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-    if (innerWidth < 960) return {W, H, x0:0, x1:W, y0:70, y1:pr.top - sr.top};
+    // Phones: frame each place between the year card and the story sheet, so neither covers the marker.
+    if (innerWidth < 960) return {W, H, x0:0, x1:W, y0:Math.max(70, $('.yearbadge').getBoundingClientRect().bottom - sr.top + 40), y1:pr.top - sr.top};
     const right = panel.classList.contains('collapsed') ? W - 110 : pr.left - sr.left - 110; // room for the year rail
     return {W, H, x0:200, x1:right, y0:0, y1:H};
   }
@@ -193,8 +210,8 @@
     } else P = E.map(e => { const p = engine.project(e.lat, e.lng); return {x:p.x + e.ox, y:p.y + e.oy}; });
   }
   // 3D: the dotted path flies through the sky from one beam top to the next.
-  function arc3D(j, t){
-    const a = E[j-1], b = E[j], pts = engine.arc(a, b, t), n = pts.length - 1;
+  function arc3D(j, t, steps){
+    const a = E[j-1], b = E[j], pts = engine.arc(a, b, t, steps), n = pts.length - 1;
     let d = '', pen = false, end = null;
     pts.forEach((p, k) => {
       if (!p) { pen = false; return; }
@@ -241,7 +258,7 @@
       let st = 0;
       if (j >= 1 && shown[E[j].th]) { if (j <= revealed) st = 1; else if (traveling && j === i + 1) st = tp; }
       if (!st) { if (sp.style.display !== 'none') sp.style.display = 'none'; continue; }
-      const a = engine.beams ? arc3D(j, st) : arc(P[j-1], P[j], j, st);
+      const a = engine.beams ? arc3D(j, st, final || revealed - j > 6 ? 10 : 28) : arc(P[j-1], P[j], j, st);
       if (!a.d) { sp.style.display = 'none'; continue; }
       sp.setAttribute('d', a.d);
       sp.style.display = '';
@@ -319,7 +336,9 @@
     const cur = Math.round(u);
     if (cur !== lastSlide) {
       slides.forEach((s, k) => { const on = k === cur; s.inert = !on; s.setAttribute('aria-hidden', String(!on)); if (Math.abs(k - cur) > 3) s.style.opacity = 0; });
-      for (let k = cur - 1; k <= cur + 3; k++) loadImages(k);
+      loadImages(cur, true);
+      for (let k = cur + 1; k <= cur + 4; k++) loadImages(k);
+      loadImages(cur - 1);
       lastSlide = cur;
     }
   }
@@ -497,7 +516,11 @@
   }
   toggle.addEventListener('click', () => setCollapsed(!panel.classList.contains('collapsed')));
 
-  addEventListener('resize', () => { measure(); lastKey = ''; });
+  addEventListener('resize', () => {
+    const u0 = uFor(scrollY), v0 = vh;
+    measure(); lastKey = '';
+    if (vh !== v0) scrollTo({top:scrollFor(u0), behavior:'instant'}); // stay on the same story after rotating
+  });
 
   /* ---------- Start ---------- */
   measure();

@@ -52,10 +52,10 @@ for r in rows:
   else: miss.append(a);continue
   basis=r[8] or ''
   if basis.startswith('Area only') or basis.startswith('Multiple'): approx=True
-  out.append({'n':int(r[0]),'y':int(r[1]),'d':fix(r[2]),'t':fix(r[3]),'b':fix(r[4]),'f':r[5],'f2':r[6],'th':THEME[r[5]],
-   'a':fix(a),'ab':basis,'ap':approx,'sec':r[10],'cat':r[11],'ot':fix(r[12]),'u':r[13],'ro':r[14] or '','lat':round(lat,6),'lng':round(lng,6)})
+  # Only the fields the page reads; the spreadsheet keeps the rest (field names, section, category, original title).
+  out.append({'y':int(r[1]),'d':fix(r[2]),'t':fix(r[3]),'b':fix(r[4]),'th':THEME[r[5]],
+   'a':fix(a),'ab':basis,'ap':approx,'u':r[13],'ro':r[14] or '','lat':round(lat,6),'lng':round(lng,6)})
 print(len(out),'built; missing',miss)
-open(sys.argv[1],'w',encoding='utf-8').write('/* Generated from data/TCF Centennial Timeline Entries.xlsx ('+str(len(out))+' entries). Coordinates: OpenStreetMap Nominatim for street addresses;\n   area-wide entries ("citywide", "countywide", "location not confirmed") use a representative point and carry ap:true. */\nwindow.ENTRIES = '+json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('},{','},\n{')+';\n')
 import collections;print(collections.Counter(e['th'] for e in out))
 
 # Images: each timeline entry's photos from the centennial site (see data/eventimages.json), copied into assets/img.
