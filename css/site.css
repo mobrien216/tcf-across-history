@@ -281,3 +281,8 @@ a{color:inherit}
 .pcta .btn-text[hidden]{display:none}
 .pcta .btn-text{white-space:nowrap}
 @media (max-width:959px){.pcta .btn-text{font-size:13px;letter-spacing:.04em}}
+/* Small phones: the Join button gives up width first, so Skip to the end always fits */
+.pcta{grid-template-columns:minmax(0,1fr) auto}
+.pcta .btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.pcta{gap:8px}.pcta .btn{padding:0 10px}}
+@media (max-width:360px){.pcta .btn .ic{display:none}.pcta .btn{font-size:14px}.pcta .btn-text{font-size:12px;letter-spacing:.02em}}
