@@ -7,6 +7,7 @@
      beams: true                       markers stand on thin beams above each place
      photoreal                         true when Google's 3D buildings are streaming
      ground(lat,lng) -> {x,y}|null     screen position of the place on the ground
+     beam(lat,lng,now) -> [{x,y,hidden}]  points up the beam; hidden where buildings stand between it and the camera
      arc(a, b, t, n) -> [{x,y}|null]   n screen points along the dotted flight arc through the sky, first t of it
      watch(places)                     places whose rooftop heights to keep refining
    setCamera(lat, lng, zoom, {heading, tilt, focus}) uses "zoom" like a web map: each step halves the distance.
@@ -129,7 +130,41 @@ export async function create3D(el, cfg, start){
   const v = new THREE.Vector3();
   const toScreen = p => { v.copy(p).project(camera); if (v.z > 1 || v.z < -1) return null; return {x:(v.x + 1) / 2 * W, y:(1 - v.y) / 2 * H}; };
   const beamH = () => clamp(cam.range * .075, 18, 2600);
-  const top = (lat, lng, out = new THREE.Vector3()) => toLocal(lat, lng, heightAt(lat, lng) + beamH(), out);
+  const liftOf = (lat, lng) => { const s = sight.get(keyOf(lat, lng)); return s ? s.liftS : 1; };
+  const top = (lat, lng, out = new THREE.Vector3()) => toLocal(lat, lng, heightAt(lat, lng) + beamH() * liftOf(lat, lng), out);
+
+  /* ---------- Line of sight ----------
+     Buildings in front of a place can hide the foot of its beam, so the beam looks as if it rises from the wrong
+     building. Each beam is checked at a few heights by casting a ray from the camera to that point: stretches with
+     a building in the way are drawn dotted. If even the top is hidden, the beam grows taller (up to 3x) so the
+     marker clears the buildings in front. Only Google's 3D buildings can hide a beam; one beam is checked per frame,
+     the one being read about every other frame. */
+  const SIGHT_N = 10, LIFTS = [1.4, 1.8, 2.4, 3];
+  const sight = new Map(); // key -> {lat, lng, mask, lift, liftS, want}
+  const sray = new THREE.Raycaster(), sdir = new THREE.Vector3(), sp = new THREE.Vector3();
+  let sightKeys = [], sightI = 0, sightNow = null, sightFlip = false;
+  function clear(p){
+    sdir.copy(p).sub(camera.position); const d = sdir.length(); sdir.divideScalar(d);
+    sray.set(camera.position, sdir); sray.near = camera.near; sray.far = d - Math.max(4, d * .02);
+    return sray.intersectObject(google.group, true).length === 0;
+  }
+  function checkSight(s){
+    const h0 = heightAt(s.lat, s.lng), bh = beamH();
+    let lift = 1;
+    if (!clear(toLocal(s.lat, s.lng, h0 + bh, sp))) { lift = LIFTS[LIFTS.length - 1]; for (const f of LIFTS) if (clear(toLocal(s.lat, s.lng, h0 + bh * f, sp))) { lift = f; break; } }
+    for (let k = 0; k <= SIGHT_N; k++) s.mask[k] = !clear(toLocal(s.lat, s.lng, h0 + bh * lift * k / SIGHT_N, sp));
+    s.lift = lift;
+  }
+  function stepSight(now){
+    if (!google) return;
+    sightFlip = !sightFlip;
+    let s = sightFlip && sightNow ? sight.get(sightNow) : null;
+    if (!s) {
+      if (sightI >= sightKeys.length) { sightKeys = [...sight.keys()].filter(k => now - sight.get(k).want < 600); sightI = 0; }
+      s = sightKeys.length ? sight.get(sightKeys[sightI++]) : null;
+    }
+    if (s) checkSight(s);
+  }
 
   // Drag to look around at the end of the story
   let drag = null;
@@ -145,8 +180,10 @@ export async function create3D(el, cfg, start){
     layers.forEach(l => l.update());
     renderer.render(scene, camera);
     if (queue.length) { const [lat, lng] = queue[qi++ % queue.length]; sample(lat, lng); }
+    stepSight(now);
     let moved = false;
     ground.forEach(g => { const d = g.h - g.s; if (Math.abs(d) > .05) { g.s += d * Math.min(1, dt * 3); moved = true; } });
+    sight.forEach(s => { const d = s.lift - s.liftS; if (Math.abs(d) > .005) { s.liftS += d * Math.min(1, dt * 2.5); moved = true; } });
     if (moved) apply();
     if ((creditT -= dt) <= 0) {
       creditT = 1;
@@ -161,6 +198,16 @@ export async function create3D(el, cfg, start){
     kind:'3d', svg, beams:true, photoreal:!!google,
     project(lat, lng){ return toScreen(top(lat, lng, tmp)); },
     ground(lat, lng){ return toScreen(toLocal(lat, lng, heightAt(lat, lng), tmp)); },
+    beam(lat, lng, now){
+      const k = keyOf(lat, lng);
+      let s = sight.get(k);
+      if (!s) sight.set(k, s = {lat, lng, mask:new Array(SIGHT_N + 1).fill(false), lift:1, liftS:1, want:0});
+      s.want = performance.now();
+      if (now) sightNow = k;
+      const h0 = heightAt(lat, lng), bh = beamH() * s.liftS, pts = [];
+      for (let i = 0; i <= SIGHT_N; i++) { const p = toScreen(toLocal(lat, lng, h0 + bh * i / SIGHT_N, tmp)); if (!p) return null; p.hidden = s.mask[i]; pts.push(p); }
+      return pts;
+    },
     arc(a, b, t, steps = 28){
       const A = top(a.lat, a.lng), B = top(b.lat, b.lng), d = A.distanceTo(B);
       const M = A.clone().lerp(B, .5); M.y += Math.min(d * .3, 6000) + beamH() * .5;

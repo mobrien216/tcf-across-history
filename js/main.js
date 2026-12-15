@@ -171,7 +171,8 @@
       gRipple = svgEl('ellipse', {class:'gripple', cx:0, cy:0, rx:16, ry:6}); gBeams.appendChild(gRipple);
       PL.forEach(() => {
         const g = svgEl('g', {class:'beam'}); g.style.display = 'none';
-        g.append(svgEl('ellipse', {class:'foot', rx:5, ry:2}), svgEl('line', {}));
+        // A beam is a solid stroke where it can be seen and a faint dotted one where buildings stand in front of it.
+        g.append(svgEl('ellipse', {class:'foot', rx:5, ry:2}), svgEl('path', {class:'hid'}), svgEl('path', {class:'vis'}));
         gBeams.appendChild(g); beams.push(g);
       });
     }
@@ -269,13 +270,18 @@
     }
     if (top) {
       beams.forEach((g, k) => {
-        const j = top[k], b = PT[k], gr = PG[k];
-        if (j < 0 || !b || !gr) { if (g.style.display !== 'none') g.style.display = 'none'; return; }
+        const j = top[k], now = !final && k === E[active].pk;
+        const pts = j < 0 ? null : engine.beam(PL[k].lat, PL[k].lng, now);
+        if (!pts) { if (g.style.display !== 'none') g.style.display = 'none'; return; }
         g.style.display = '';
         g.style.setProperty('--c', THEMES[E[j].th].color);
-        g.classList.toggle('now', !final && k === E[active].pk);
+        g.classList.toggle('now', now);
+        const gr = pts[0];
+        pts[pts.length - 1].y += 6; // stop just under the marker
         g.firstChild.setAttribute('transform', `translate(${gr.x.toFixed(1)} ${gr.y.toFixed(1)})`);
-        const l = g.lastChild; l.setAttribute('x1', gr.x.toFixed(1)); l.setAttribute('y1', gr.y.toFixed(1)); l.setAttribute('x2', b.x.toFixed(1)); l.setAttribute('y2', (b.y + 6).toFixed(1));
+        g.firstChild.classList.toggle('hidden', !!gr.hidden);
+        const [hid, vis] = beamPaths(pts);
+        g.children[1].setAttribute('d', hid); g.children[2].setAttribute('d', vis);
       });
       const g0 = PG[E[active].pk];
       gRipple.style.display = g0 && !final ? '' : 'none';
@@ -473,6 +479,20 @@
 
   /* ---------- Navigation ---------- */
   let navTarget = null, navT = 0;
+  // Split a beam into the stretches buildings hide (dotted) and the ones in clear view (solid).
+  // Where a stretch changes over, the change happens halfway between the two checked points.
+  function beamPaths(pts){
+    let hid = '', vis = '';
+    const f = p => p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.hidden === b.hidden) { const s = 'M' + f(a) + 'L' + f(b); if (a.hidden) hid += s; else vis += s; continue; }
+      const m = {x:(a.x + b.x) / 2, y:(a.y + b.y) / 2};
+      const s1 = 'M' + f(a) + 'L' + f(m), s2 = 'M' + f(m) + 'L' + f(b);
+      if (a.hidden) { hid += s1; vis += s2; } else { vis += s1; hid += s2; }
+    }
+    return [hid, vis];
+  }
   function goTo(slide, smoothScroll){
     navTarget = clamp(slide, 0, N + 1); navT = performance.now();
     scrollTo({top:scrollFor(navTarget), behavior: smoothScroll && !reduced ? 'smooth' : 'instant'});
